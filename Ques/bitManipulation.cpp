@@ -978,3 +978,27 @@ int maxEqualRowsAfterFlips(vector<vector<int>>& matrix)
 
     return ans;
 }
+
+/// Concatenation of Consecutive Binary Numbers
+
+/// Space Complexity - O(1) 
+/// Time Complexity - O(n)
+int concatenatedBinary(int n) 
+{
+    long long ans = 0;
+    long long MOD = 1e9 + 7;
+    int bit_length = 0;
+
+    for (int i = 1; i <= n; i++) {
+        // If 'i' is a power of 2, its binary representation needs 1 more bit.
+        if ((i & (i - 1)) == 0) {
+            bit_length++;
+        }
+        
+        // Shift the current answer left by 'bit_length' spaces 
+        // Then use bitwise OR (or addition) to append 'i'
+        ans = ((ans << bit_length) | i) % MOD;
+    }
+
+    return ans;
+}
