@@ -1454,6 +1454,143 @@ int regionsBySlashes(vector<string>& grid)
     return count;
 }
 
+/// Maximize Spanning Tree Stability with Upgrades
+
+/// Space Complexity - O(n)
+/// Time Complexity - O(ElogM⋅α(n))
+class DSU 
+{
+    public:
+    vector<int> parent, rank;
+    int components;
+
+    DSU(int n) 
+    {
+        parent.resize(n);
+        rank.assign(n, 0);
+        iota(parent.begin(), parent.end(), 0);
+        components = n;
+    }
+
+    int find(int x) 
+    {
+        // Path Compression
+        if (parent[x] != x) 
+        {
+            parent[x] = find(parent[x]);
+        }
+        return parent[x];
+    }
+
+    bool unite(int i, int j) 
+    {
+        int root_i = find(i);
+        int root_j = find(j);
+        
+        if (root_i != root_j) 
+        {
+            // Union by Rank
+            if (rank[root_i] < rank[root_j]) 
+            {
+                parent[root_i] = root_j; // Attach shorter tree under taller tree
+            } 
+            else if (rank[root_i] > rank[root_j]) 
+            {
+                parent[root_j] = root_i;
+            } 
+            else 
+            {
+                // If ranks are equal, make one root the parent and increase its rank
+                parent[root_j] = root_i;
+                rank[root_i]++;
+            }
+            
+            components--;
+            return true;
+        }
+        return false;
+    }
+};
+
+bool canAchieve(int n, vector<vector<int>>& edges, int k, int x) 
+{
+    DSU dsu(n);
+
+    // 1. Mandatory edges must be included
+    for (auto &e : edges) 
+    {
+        int u = e[0], v = e[1], s = e[2], must = e[3];
+
+        if (must == 1) 
+        {
+            if (s < x) return false;          // mandatory edge too weak
+            if (!dsu.unite(u, v)) return false; // mandatory cycle
+        }
+    }
+
+    // 2. Use all free optional edges
+    for (auto &e : edges) 
+    {
+        int u = e[0], v = e[1], s = e[2], must = e[3];
+
+        if (must == 0 && s >= x) 
+        {
+            dsu.unite(u, v);
+        }
+    }
+
+    // 3. Use upgradeable optional edges if needed
+    int usedUpgrades = 0;
+
+    for (auto &e : edges) 
+    {
+        int u = e[0], v = e[1], s = e[2], must = e[3];
+
+        if (must == 0 && s < x && 2 * s >= x) 
+        {
+            if (dsu.unite(u, v)) 
+            {
+                usedUpgrades++;
+                if (usedUpgrades > k) return false;
+            }
+        }
+    }
+
+    return dsu.components == 1;
+}
+
+int maxStability(int n, vector<vector<int>>& edges, int k) 
+{
+    // Early check: mandatory edges alone must not form a cycle
+    DSU dsu(n);
+    for (auto &e : edges) 
+    {
+        if (e[3] == 1) 
+        {
+            if (!dsu.unite(e[0], e[1])) return -1;
+        }
+    }
+
+    int low = 1, high = 200000, ans = -1;
+
+    while (low <= high) 
+    {
+        int mid = low + (high - low) / 2;
+
+        if (canAchieve(n, edges, k, mid)) 
+        {
+            ans = mid;
+            low = mid + 1;
+        } 
+        else 
+        {
+            high = mid - 1;
+        }
+    }
+
+    return ans;
+}
+
 /// Minimize Hamming Distance After Swap Operations
 
 /// Space Complexity - O(V) 
