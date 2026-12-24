@@ -1,64 +1,81 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
 
-/// Binary Tree to Doubly Linked List (InOrder Traversal)
+struct Node {
+    int data;
+    Node* left;
+    Node* right;
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-Node* prev = NULL;
-Node* head = NULL;
+    Node* npx;
 
-void convertToDLL(Node* root) 
-{
-    if (root == NULL) return;
+    Node* prev;
+    Node* next;
 
-    // 1. Convert left subtree
-    convertToDLL(root->left);
+    Node* child;
 
-    // 2. Process current node
-    if (prev == NULL) 
-    {
-        head = root;  // first (leftmost) node
-    } 
-    else 
-    {
-        root->left = prev;
-        prev->right = root;
+    Node(int val) : data(val), left(NULL), right(NULL), npx(NULL), prev(NULL), next(NULL), child(NULL) {}
+};
+
+void freeList(Node* head) {
+    while (head != NULL) {
+        Node* temp = head;
+        head = head->next;
+        delete temp;
     }
-
-    prev = root;  // move prev forward
-
-    // 3. Convert right subtree
-    convertToDLL(root->right);
 }
 
+/// Binary Tree To Doubly Linked List (InOrder Traversal)
 
-/// Convert Leaves Nodes To Doubly Linked List And Also Remove Leaf Nodes From Binary Tree
-
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-Node* Leaves_To_DLL(Node* root, Node*& head, Node*& prev, bool& flag)
-{
-    if(root == NULL)
-    {
-        return NULL;
+/// Space Complexity - O(h) recursion stack where h = height of tree, O(n) = (Worst Case - Skewed Tree), O(logn) = (Best Case - Balanced Tree)
+void inorderLink(Node* curr, Node*& prev, Node*& head) {
+    if (curr == nullptr) {
+        return;
     }
-    if(root->left == NULL && root->right == NULL)
-    {
-        if(flag == true)
-        {
+
+    // 1. Convert left subtree first
+    inorderLink(curr->left, prev, head);
+
+    // 2. Link previous DLL node with curr
+    if (prev == nullptr) {
+        head = curr;         // leftmost node is the DLL head
+    } else {
+        prev->right = curr;
+        curr->left = prev;
+    }
+    prev = curr;
+
+    // 3. Convert right subtree
+    inorderLink(curr->right, prev, head);
+}
+
+Node* bToDLL(Node* root) {
+    Node* head = nullptr;
+    Node* prev = nullptr;
+    inorderLink(root, prev, head);
+    return head;
+}
+
+/// Convert Leaf Nodes To Doubly Linked List And Remove Them From Binary Tree
+
+/// Time Complexity - O(n)
+/// Space Complexity - O(h) recursion stack where h = height of tree, O(n) = (Worst Case - Skewed Tree), O(logn) = (Best Case - Balanced Tree)
+// Call with head = prev = NULL and flag = true
+Node* Leaves_To_DLL(Node* root, Node*& head, Node*& prev, bool& flag) {
+    if (root == NULL) return NULL;
+
+    if (root->left == NULL && root->right == NULL) {
+        if (flag) {
             flag = false;
             head = root;
-            prev = root;
-        }
-        else
-        {
+        } else {
             prev->right = root;
-            prev->right->left = prev;
-            prev = root;
+            root->left = prev;
         }
+        prev = root;
         return NULL;
     }
+
     root->left = Leaves_To_DLL(root->left, head, prev, flag);
     root->right = Leaves_To_DLL(root->right, head, prev, flag);
     return root;
@@ -66,317 +83,180 @@ Node* Leaves_To_DLL(Node* root, Node*& head, Node*& prev, bool& flag)
 
 /// Reverse Doubly Linked List
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
-Node* reverseDLL(Node* head) {
-
-    if (head == NULL) return NULL;
-
+/// Space Complexity - O(1)
+Node* reverseList(Node* head) {
+    Node* prev = NULL;
     Node* curr = head;
-    Node* temp = NULL;
 
-    while (curr != NULL) 
-    {
-        // Swap prev and next
-        temp = curr->prev;
-        curr->prev = curr->next;
-        curr->next = temp;
-
-        // Move to next node (which is old prev)
-        curr = curr->prev;
+    while (curr != NULL) {
+        Node* next = curr->next;
+        curr->next = prev;
+        curr->prev = next;     
+        prev = curr;
+        curr = next;
     }
-
-    // After loop, temp points to previous node
-    if (temp != NULL)
-    {
-        head = temp->prev;
-    }
-    
-    return head;
+    return prev;
 }
 
 /// Reverse Linked List
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
-Node* reverseList(Node* head) 
-{
+/// Space Complexity - O(1)
+Node* reverseList(Node* head) {
     Node* prev = NULL;
     Node* curr = head;
-    Node* next = NULL;
 
-    while (curr != NULL) 
-    {
-        next = curr->next;   // Store next
-        curr->next = prev;   // Reverse link
-        prev = curr;         // Move prev
-        curr = next;         // Move curr
+    while (curr != NULL) {
+        Node* next = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = next;
     }
-
-    return prev;  // New head
+    return prev;
 }
 
-/// Reverse Linked List 2
+/// Reverse Linked List (Recursive)
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
-Node* reverseBetween(Node* head, int left, int right)
-{
+/// Space Complexity - O(n) recursion stack
+Node* reverseRecursive(Node* head) {
+    if (head == NULL || head->next == NULL) return head;
+
+    Node* newHead = reverseRecursive(head->next);
+
+    // head->next is the tail of the reversed part, attach head after it
+    head->next->next = head;
+    head->next = NULL;
+    return newHead;
+}
+
+/// Reverse Linked List II
+
+/// Time Complexity - O(n)
+/// Space Complexity - O(1)
+Node* reverseBetween(Node* head, int left, int right) {
     Node* dummy = new Node(-1);
     dummy->next = head;
 
-    Node* prev_left = dummy;
+    Node* prevLeft = dummy;
     Node* curr = head;
-
-    for(int i=1; i<left; i++)
-    {
-        prev_left = curr;
+    for (int i = 1; i < left; i++) {
+        prevLeft = curr;
         curr = curr->next;
     }
 
     Node* prev = NULL;
     int n = right - left + 1;
-
-    for(int i=1; i<=n; i++)
-    {
+    for (int i = 0; i < n; i++) {
         Node* temp = curr->next;
         curr->next = prev;
         prev = curr;
         curr = temp;
     }
 
-    prev_left->next->next = curr;
-    prev_left->next = prev;
+    // prevLeft->next is now the tail of the reversed part
+    prevLeft->next->next = curr;
+    prevLeft->next = prev;
 
-    return dummy->next;
+    Node* newHead = dummy->next;
+    delete dummy;
+    return newHead;
 }
 
-/// Reverse Linked List in Group of K
+/// Reverse Nodes In K-Group
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
-Node* reverseKGroup(Node* head, int k) 
-{
-    if (head == NULL)
-        return NULL;
+/// Space Complexity - O(n / k) recursion stack
+Node* reverseKGroup(Node* head, int k) {
+    if (head == NULL) return NULL;
 
-    Node* curr = head;
-    Node* prev = NULL;
-    Node* next = NULL;
-    
-    int count = 0;
-    
-    // Check if at least k nodes exist
+    // Less than k nodes left, keep them as they are
     Node* temp = head;
-    for (int i = 0; i < k; i++) 
-    {
-        if (temp == NULL)
-            return head;  // Less than k nodes
+    for (int i = 0; i < k; i++) {
+        if (temp == NULL) return head;
         temp = temp->next;
     }
 
     // Reverse first k nodes
-    while (curr != NULL && count < k)
-    {
+    Node* curr = head;
+    Node* prev = NULL;
+    Node* next = NULL;
+    for (int count = 0; count < k; count++) {
         next = curr->next;
         curr->next = prev;
         prev = curr;
         curr = next;
-        count++;
     }
 
-    // Recursively reverse remaining list
-    if (next != NULL)
+    // head is now the tail of this group
+    if (next != NULL) {
         head->next = reverseKGroup(next, k);
-
-    return prev;  // New head
-}
-
-/// Flattening Of Multi-Level Linked List
-
-/// Space Complexity - O(n) 
-/// Time Complexity - O(nlogn)
-Node* merge(Node* a, Node* b) 
-{
-    if (!a) return b;
-    if (!b) return a;
-
-    Node* result;
-
-    if (a->data < b->data) 
-    {
-        result = a;
-        result->bottom = merge(a->bottom, b);
-    } 
-    else 
-    {
-        result = b;
-        result->bottom = merge(a, b->bottom);
     }
-
-    result->next = NULL;  // Important
-    return result;
+    return prev;
 }
 
-Node* flatten(Node* head) 
-{
-    if (!head || !head->next)
-        return head;
+/// XOR Linked List (Forward Traversal)
 
-    // Recursively flatten the right side
-    head->next = flatten(head->next);
-
-    // Merge current list with flattened right list
-    head = merge(head, head->next);
-
-    return head;
-}
-
-/// Flatten a Multilevel Doubly Linked List
-
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
-Node* Flatten_Doubly_Linked_List(Node* head)
-{
-    Node* curr = head;
-    Node* tail = head;
-
-    while(curr != NULL)
-    {
-        Node* child = curr->child;
-        Node* next_node = curr->next;
-        if(child != NULL)
-        {
-            Node* child_tail = Flatten_Doubly_Linked_List(child);
-            child_tail->next = next_node;
-            if(next_node != NULL)
-            {
-                next_node->prev = child_tail;
-            }
-            curr->next = child;
-            curr->child = NULL;
-            child->prev = curr;
-            curr = child_tail;
-        }
-        if(curr->next == NULL)
-        {
-            tail = curr;
-        }
-        curr = curr->next;
-    }
-    return tail;
-}
-
-/// XOR Linked List
-
-/// Space Complexity - O(1) 
-/// Time Complexity - O(n)
-
-// Utility function to XOR two node pointers
-Node* XOR(Node* a, Node* b) 
-{
+/// Space Complexity - O(n) for the output vector, O(1) extra
+Node* XOR(Node* a, Node* b) {
     return (Node*)((uintptr_t)(a) ^ (uintptr_t)(b));
 }
 
-// Insert at beginning
-void insert(Node*& head, int data) 
-{
-    Node* newNode = new Node(data);
-
-    newNode->npx = head;  // Since prev is NULL
-
-    if (head != NULL) {
-        // Update old head's npx
-        head->npx = XOR(newNode, head->npx);
-    }
-
-    head = newNode;
-}
-
-// Print list
-void printList(Node* head) 
-{
-    Node* curr = head;
+vector<int> traverseForward(Node* head) {
+    vector<int> result;
     Node* prev = NULL;
-    Node* next;
+    Node* curr = head;
 
-    while (curr != NULL) 
-    {
-        cout << curr->data << " ";
-
-        next = XOR(prev, curr->npx);
-
+    while (curr != NULL) {
+        result.push_back(curr->data);
+        Node* next = XOR(prev, curr->npx);   // recover the real next node
         prev = curr;
         curr = next;
     }
-    cout << endl;
+    return result;
 }
 
-/// Linked List in Zig-Zag fashion
+/// Linked List In Zig-Zag Fashion
 
-/// Space Complexity - O(n * m) 
-/// Time Complexity - O(n * m)
-void zigZagList(Node* head) 
-{
-    if (!head || !head->next) return;
-
-    bool flag = true;  // true means "<" expected
-
+/// Time Complexity - O(n)
+/// Space Complexity - O(1)
+void zigZag(Node* head) {
+    bool shouldBeLessThan = true;
     Node* curr = head;
 
-    while (curr->next != NULL) 
-    {
-        if (flag) 
-        {
-            // Expect curr < next
-            if (curr->data > curr->next->data) 
-            {
-                swap(curr->data, curr->next->data);
-            }
-        } 
-        else 
-        {
-            // Expect curr > next
-            if (curr->data < curr->next->data) 
-            {
-                swap(curr->data, curr->next->data);
-            }
+    while (curr != NULL && curr->next != NULL) {
+        if (shouldBeLessThan) {
+            if (curr->data > curr->next->data) swap(curr->data, curr->next->data);
+        } else {
+            if (curr->data < curr->next->data) swap(curr->data, curr->next->data);
         }
-
+        shouldBeLessThan = !shouldBeLessThan;
         curr = curr->next;
-        flag = !flag;  // Toggle condition
     }
 }
 
 /// Length Of Longest Palindromic Linked List
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n^2)
-int Length_Of_Palindromic_List(Node* head1, Node* head2)
-{
+/// Space Complexity - O(1)
+int Length_Of_Palindromic_List(Node* head1, Node* head2) {
     int count = 0;
-    while(head1 != NULL && head2 != NULL)
-    {
-        if(head1->data == head2->data)
-        {
-            count++;
-        }
-        else
-        {
-            break;
-        }
+    while (head1 != NULL && head2 != NULL && head1->data == head2->data) {
+        count++;
         head1 = head1->next;
         head2 = head2->next;
     }
     return count;
 }
 
-int maxPalindrome(Node* head)
-{
+int maxPalindrome(Node* head) {
     int result = 0;
     Node* prev = NULL;
-    while(head != NULL)
-    {
+
+    // Reverse the list one node at a time, and expand around every node
+    while (head != NULL) {
         Node* succ = head->next;
         head->next = prev;
         result = max(result, 2 * Length_Of_Palindromic_List(head, succ));
@@ -384,573 +264,472 @@ int maxPalindrome(Node* head)
         prev = head;
         head = succ;
     }
+
+    // Restore the list
+    reverseList(prev);
     return result;
 }
 
-/// Remove Duplicates From Linked List 2
+/// Remove Duplicates From Sorted Linked List II
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-ListNode* deleteDuplicates(ListNode* head) 
-{
-    if (!head) return head;
-
-    ListNode* dummy = new ListNode(0);
+/// Space Complexity - O(1)
+Node* deleteDuplicates(Node* head) {
+    Node* dummy = new Node(0);
     dummy->next = head;
 
-    ListNode* prev = dummy;
-    ListNode* curr = head;
+    Node* prev = dummy;   // last node that is kept
+    Node* curr = head;
 
-    while (curr) 
-    {
-        // If duplicate sequence found
-        if (curr->next && curr->val == curr->next->val)
-        {
-
-            int duplicateValue = curr->val;
-
-            // Skip all nodes with same value
-            while (curr && curr->val == duplicateValue) 
-            {
+    while (curr != NULL) {
+        if (curr->next != NULL && curr->data == curr->next->data) {
+            int dupValue = curr->data;
+            // Skip all nodes with this value
+            while (curr != NULL && curr->data == dupValue) {
                 curr = curr->next;
             }
-
-            // Connect prev to next distinct node
             prev->next = curr;
-        }
-        else 
-        {
+        } else {
             prev = curr;
             curr = curr->next;
         }
     }
 
-    return dummy->next;
+    Node* newHead = dummy->next;
+    delete dummy;
+    return newHead;
 }
 
-/// Remove Zero Sum Consecutive Nodes from Linked List
+/// Remove Zero Sum Consecutive Nodes From Linked List
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-ListNode* removeZeroSumSublists(ListNode* head) 
-{
-    // Dummy node to handle edge case (when head gets removed)
-    ListNode* dummy = new ListNode(0);
+/// Space Complexity - O(n) for the hash map
+Node* removeZeroSumSublists(Node* head) {
+    Node* dummy = new Node(0);
     dummy->next = head;
 
-    unordered_map<int, ListNode*> mp;
+    // Pass 1: last node seen for each prefix sum
+    unordered_map<int, Node*> lastNodeWithSum;
     int prefixSum = 0;
+    lastNodeWithSum[0] = dummy;
 
-    ListNode* curr = dummy;
-
-    while (curr != NULL) 
-    {
-        prefixSum += curr->val;
-
-        if (mp.find(prefixSum) != mp.end()) 
-        {
-            // Found same prefix sum → zero sum sublist exists
-            ListNode* prev = mp[prefixSum];
-            ListNode* temp = prev->next;
-
-            int tempSum = prefixSum;
-
-            // Remove intermediate prefix sums from map
-            while (temp != curr) 
-            {
-                tempSum += temp->val;
-                mp.erase(tempSum);
-                temp = temp->next;
-            }
-
-            // Skip zero-sum nodes
-            prev->next = curr->next;
-        } 
-        else 
-        {
-            mp[prefixSum] = curr;
-        }
-
-        curr = curr->next;
+    for (Node* curr = dummy->next; curr != NULL; curr = curr->next) {
+        prefixSum += curr->data;
+        lastNodeWithSum[prefixSum] = curr;
     }
 
-    return dummy->next;
+    // Pass 2: jump to the node after the last occurrence of the same prefix sum, which skips the zero sum part
+    prefixSum = 0;
+    for (Node* curr = dummy; curr != NULL; curr = curr->next) {
+        prefixSum += curr->data;
+        curr->next = lastNodeWithSum[prefixSum]->next;
+    }
+
+    Node* newHead = dummy->next;
+    delete dummy;
+    return newHead;
 }
 
-/// Split LinkedList into Parts
+/// Split Linked List Into Parts
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n^2)
-vector<ListNode*> splitListToParts(ListNode* head, int k) 
-{
-    vector<ListNode*> result(k, NULL);
-    
-    // Step 1: Count total nodes
+/// Time Complexity - O(n + k)
+/// Space Complexity - O(k) for the output, O(1) extra
+vector<Node*> splitListToParts(Node* head, int k) {
     int n = 0;
-    ListNode* temp = head;
-    while (temp) 
-    {
+    for (Node* curr = head; curr != NULL; curr = curr->next) {
         n++;
-        temp = temp->next;
     }
-    
+
     int baseSize = n / k;
-    int extra = n % k;
-    
-    ListNode* curr = head;
-    
-    for (int i = 0; i < k && curr != NULL; i++) 
-    {
+    int extraCount = n % k;
+
+    vector<Node*> result(k, NULL);
+    Node* curr = head;
+
+    for (int i = 0; i < k && curr != NULL; i++) {
         result[i] = curr;
-        
-        int partSize = baseSize + (extra > 0 ? 1 : 0);
-        if (extra > 0) extra--;
-        
-        // Move to end of this part
-        for (int j = 1; j < partSize; j++) 
-        {
-            curr = curr->next;
+
+        int partSize = baseSize + (i < extraCount ? 1 : 0);
+        Node* partTail = curr;
+        for (int step = 0; step < partSize - 1; step++) {
+            partTail = partTail->next;
         }
-        
-        // Break the list
-        ListNode* nextPart = curr->next;
-        curr->next = NULL;
-        curr = nextPart;
+
+        curr = partTail->next;
+        partTail->next = NULL;
     }
-    
     return result;
 }
 
 /// Quick Sort On Singly Linked List
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(nlogn)
-void append(Node*& head, Node*& tail, Node* curr) 
-{
-    if (!head) 
-    {
+/// Time Complexity - O(nlogn) average, O(n^2) worst case (already sorted list, since head is the pivot)
+/// Space Complexity - O(logn) recursion stack on average, O(n) in worst case
+void append(Node*& head, Node*& tail, Node* curr) {
+    if (head == NULL) {
         head = tail = curr;
-    } 
-    else 
-    {
+    } else {
         tail->next = curr;
         tail = curr;
     }
 }
 
-Node* quickSort(Node* head) 
-{
-    if (!head || !head->next)
-        return head;
+Node* quickSort(Node* head) {
+    if (head == NULL || head->next == NULL) return head;
 
-    // Choose pivot as head
+    // Head is the pivot
     int pivot = head->data;
 
     Node *lessH = NULL, *lessT = NULL;
     Node *equalH = NULL, *equalT = NULL;
     Node *greaterH = NULL, *greaterT = NULL;
 
-    Node* curr = head;
-
     // Partition into 3 lists
-    while (curr) 
-    {
+    Node* curr = head;
+    while (curr != NULL) {
         Node* next = curr->next;
         curr->next = NULL;
 
-        if (curr->data < pivot)
+        if (curr->data < pivot) {
             append(lessH, lessT, curr);
-        else if (curr->data == pivot)
+        } else if (curr->data == pivot) {
             append(equalH, equalT, curr);
-        else
+        } else {
             append(greaterH, greaterT, curr);
-
+        }
         curr = next;
     }
 
-    // Recursively sort less and greater
     lessH = quickSort(lessH);
     greaterH = quickSort(greaterH);
 
-    // Join lists: less -> equal -> greater
-    Node* newHead = NULL;
-    Node* tail = NULL;
-
-    if (lessH) {
+    // Join: less -> equal -> greater
+    Node* newHead = equalH;
+    if (lessH != NULL) {
         newHead = lessH;
-        tail = lessH;
-        while (tail->next)
+        Node* tail = lessH;
+        while (tail->next != NULL) {
             tail = tail->next;
+        }
         tail->next = equalH;
-    } else {
-        newHead = equalH;
     }
-
-    if (greaterH) 
-    {
-        equalT->next = greaterH;
-    }
-
+    equalT->next = greaterH;
     return newHead;
-}    
+}
 
-/// Add 1 to a number represented as linked list
+/// Add 1 To A Number Represented As Linked List
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
-Node* addOne(Node*& head)
-{
-    if(head == NULL)
-    {
-        return head;
+/// Space Complexity - O(1)
+Node* addOne(Node* head) {
+    if (head == NULL) return NULL;
+
+    head = reverseList(head);
+
+    // Carry moves over the trailing 9s
+    Node* curr = head;
+    while (curr != NULL && curr->data == 9) {
+        curr->data = 0;
+        curr = curr->next;
     }
-    head = Reverse_Linked_List(head);
-    if(head->data != 9)
-    {
-        head->data = head->data + 1;
-        return Reverse_Linked_List(head);
+    if (curr != NULL) {
+        curr->data++;
     }
-    else
-    {
-        Node* new_head = head;
-        while(head != NULL && head->data == 9)
-        {
-            head->data = 0;
-            head = head->next;
-        }
-        if(head != NULL)
-        {
-            head->data = head->data + 1;
-        }
-        Node* ans = Reverse_Linked_List(new_head);
-        if(head == NULL)
-        {
-            Node* temp = new Node(1);
-            temp->next = ans;
-            return temp;
-        }
-        return ans;
+
+    head = reverseList(head);
+
+    // All digits were 9
+    if (curr == NULL) {
+        Node* newHead = new Node(1);
+        newHead->next = head;
+        return newHead;
     }
+    return head;
 }
 
-/// Add 2 Number In Linked List Form
+/// Add 2 Numbers In Linked List Form
 
-/// Space Complexity - O(n + m) 
 /// Time Complexity - O(n + m)
-Node* Add_Numbers(Node* head1, Node* head2)
-{
-    Node* res = new Node(-1);
-    Node* ans = res;
-	head1 = Reverse_Linked_List(head1);
-	head2 = Reverse_Linked_List(head2);
-	int carry = 0;
-	while(head1 != NULL && head2 != NULL)
-	{
-	    int sum = head1->data + head2->data + carry;
-	    carry = sum / 10;
-	    sum = sum % 10;
-	    Node* temp = new Node(sum);
+/// Space Complexity - O(max(n, m)) for the result list
+Node* Add_Numbers(Node* head1, Node* head2) {
+    Node* a = reverseList(head1);
+    Node* b = reverseList(head2);
 
-	    res->next = temp;
-	    res = temp;
-
-	    head1 = head1->next;
-	    head2 = head2->next;
-	}
-	while(head1 != NULL)
-    {
-        int sum = head1->data + carry;
-	    carry = sum / 10;
-	    sum = sum % 10;
-	    Node* temp = new Node(sum);
-
-	    res->next = temp;
-	    res = temp;
-
-	    head1 = head1->next;
-    }
-    while(head2 != NULL)
-    {
-        int sum = head2->data + carry;
-	    carry = sum / 10;
-	    sum = sum % 10;
-	    Node* temp = new Node(sum);
-
-	    res->next = temp;
-	    res = temp;
-
-	    head2 = head2->next;
-    }
-    if(carry != 0)
-    {
-        Node* temp = new Node(carry);
-        res->next = temp;
-	    res = temp;
-    }
-	return Reverse_Linked_List(ans->next);
-}
-
-
-/// Subtract 2 Linked List
-
-/// Space Complexity - O(max(n,m)) 
-/// Time Complexity - O(max(n,m))
-Node* Subtraction_Linked_List(Node* head1, Node* head2)
-{
     Node* dummy = new Node(-1);
-    Node* prev = dummy;
-    int borrow = 0;
-    while(head1 != NULL && head2 != NULL)
-    {
-        int diff = (head1->data - head2->data) + borrow;
-        if(diff < 0)
-        {
-            diff = diff + 10;
-            borrow = -1;
+    Node* tail = dummy;
+    int carry = 0;
+
+    Node* p = a;
+    Node* q = b;
+    while (p != NULL || q != NULL || carry != 0) {
+        int sum = carry;
+        if (p != NULL) {
+            sum += p->data;
+            p = p->next;
         }
-        else
-        {
-            borrow = 0;
+        if (q != NULL) {
+            sum += q->data;
+            q = q->next;
         }
-        prev->next = new Node(diff);
-        head1 = head1->next;
-        head2 = head2->next;
-        prev = prev->next;
+        tail->next = new Node(sum % 10);
+        tail = tail->next;
+        carry = sum / 10;
     }
-    if(head1 != NULL)
-    {
-        if(borrow == -1)
-        {
-            head1->data = head1->data + borrow;
-        }
-        prev->next = head1;
-    }
-    return dummy->next;
+
+    // Restore the input lists
+    reverseList(a);
+    reverseList(b);
+
+    Node* result = reverseList(dummy->next);
+    delete dummy;
+    return result;
 }
 
-int Length(Node* head)
-{
+/// Subtract 2 Linked List (Absolute Difference)
+
+/// Time Complexity - O(n + m)
+/// Space Complexity - O(max(n, m)) for the result list
+int Length(Node* head) {
     int count = 0;
-    while(head != NULL)
-    {
+    while (head != NULL) {
         count++;
         head = head->next;
     }
     return count;
 }
 
-Node* subLinkedList(Node* head1, Node* head2)
-{
-    if(head1 == NULL && head2 == NULL)
-    {
-        return NULL;
+// Both lists are reversed (least significant digit first) and head1 >= head2
+Node* Subtraction_Linked_List(Node* head1, Node* head2) {
+    Node* dummy = new Node(-1);
+    Node* tail = dummy;
+    int borrow = 0;
+
+    while (head1 != NULL) {
+        int diff = head1->data - borrow - (head2 != NULL ? head2->data : 0);
+        if (diff < 0) {
+            diff += 10;
+            borrow = 1;
+        } else {
+            borrow = 0;
+        }
+        tail->next = new Node(diff);
+        tail = tail->next;
+        head1 = head1->next;
+        if (head2 != NULL) head2 = head2->next;
     }
-    else if(head2 == NULL)
-    {
-        return head1;
-    }
-    else if(head1 == NULL)
-    {
-        head2->data = head2->data * (-1);
-        return head2;
-    }
+
+    Node* result = dummy->next;
+    delete dummy;
+    return result;
+}
+
+Node* subLinkedList(Node* head1, Node* head2) {
+    if (head1 == NULL && head2 == NULL) return NULL;
+    if (head2 == NULL) return head1;
+    if (head1 == NULL) return head2;
+
+    // Skip leading zeros
+    while (head1->next != NULL && head1->data == 0) head1 = head1->next;
+    while (head2->next != NULL && head2->data == 0) head2 = head2->next;
+
+    // Make head1 the bigger number
     int length1 = Length(head1);
     int length2 = Length(head2);
-    if(length2 > length1)
-    {
-        swap(head1, head2);
+    bool needSwap = length2 > length1;
+    if (length1 == length2) {
+        Node* a = head1;
+        Node* b = head2;
+        while (a != NULL && a->data == b->data) {
+            a = a->next;
+            b = b->next;
+        }
+        if (a != NULL && a->data < b->data) needSwap = true;
     }
-    head1 = Reverse_Linked_List(head1);
-    head2 = Reverse_Linked_List(head2);
-    Node* res = Subtraction_Linked_List(head1, head2);
-    res = Reverse_Linked_List(res);
-    while(res != NULL && res->data == 0)
-    {
-        res = res->next;
+    if (needSwap) swap(head1, head2);
+
+    head1 = reverseList(head1);
+    head2 = reverseList(head2);
+    Node* result = Subtraction_Linked_List(head1, head2);
+
+    // Restore the input lists
+    reverseList(head1);
+    reverseList(head2);
+
+    result = reverseList(result);
+    while (result->next != NULL && result->data == 0) {
+        Node* temp = result;
+        result = result->next;
+        delete temp;
     }
-    if(res == NULL)
-    {
-        return new Node(0);
-    }
-    return res;
+    return result;
 }
 
 /// Multiply 2 Linked List
 
-/// Space Complexity - O(max(n, m)) 
 /// Time Complexity - O(n * m)
-Node* Multiply_Linked_List(Node* curr, int digit)
-{
+/// Space Complexity - O(n + m) for the product list
+const long long MOD = 1000000007;
+
+// Multiplies a reversed number with a single digit
+Node* Multiply_Linked_List(Node* curr, int digit) {
     int carry = 0;
     Node* dummy = new Node(-1);
-    Node* prev = dummy;
-    while(curr != NULL)
-    {
-        int temp = (digit * curr->data + carry);
+    Node* tail = dummy;
+
+    while (curr != NULL) {
+        int temp = digit * curr->data + carry;
         carry = temp / 10;
-        prev->next = new Node(temp % 10);
+        tail->next = new Node(temp % 10);
+        tail = tail->next;
         curr = curr->next;
-        prev = prev->next;
     }
-    if(carry != 0)
-    {
-        prev->next = new Node(carry);
+    if (carry != 0) {
+        tail->next = new Node(carry);
     }
-    return dummy->next;
+
+    Node* result = dummy->next;
+    delete dummy;
+    return result;
 }
 
-void Add_Linked_List(Node* curr, Node* head)
-{
-	int carry = 0;
-	while(curr->next != NULL && head != NULL)
-	{
-	    int sum = curr->next->data + head->data + carry;
-	    carry = sum / 10;
-	    sum = sum % 10;
-	    curr->next->data = sum;
-	    curr = curr->next;
-	    head = head->next;
-	}
-	while(head != NULL)
-    {
-        int sum = head->data + carry;
-	    carry = sum / 10;
-	    sum = sum % 10;
-	    curr->next = new Node(sum);
-	    curr = curr->next;
-	    head = head->next;
-    }
-    if(carry != 0)
-    {
-	    curr->next = new Node(carry);
-	    curr = curr->next;
+// Adds a reversed number to the list that starts after curr
+void Add_Linked_List(Node* curr, Node* head) {
+    int carry = 0;
+    while (head != NULL || carry != 0) {
+        if (curr->next == NULL) {
+            curr->next = new Node(0);
+        }
+        curr = curr->next;
+
+        int sum = curr->data + carry;
+        if (head != NULL) {
+            sum += head->data;
+            head = head->next;
+        }
+        curr->data = sum % 10;
+        carry = sum / 10;
     }
 }
 
-int Get_Number_From_Linked_List(Node* head)
-{
-    int ans = 0;
-    while(head != NULL)
-    {
-        ans = ans * 10 + head->data;
+long long Get_Number_From_Linked_List(Node* head) {
+    long long ans = 0;
+    while (head != NULL) {
+        ans = (ans * 10 + head->data) % MOD;
         head = head->next;
     }
     return ans;
 }
 
-int multiplyTwoLists(Node* head1, Node* head2)
-{
-    head1 = Reverse_Linked_List(head1);
-    head2 = Reverse_Linked_List(head2);
+long long multiplyTwoLists(Node* head1, Node* head2) {
+    if (head1 == NULL || head2 == NULL) return 0;
+
+    Node* a = reverseList(head1);
+    Node* b = reverseList(head2);
+
     Node* dummy = new Node(-1);
     Node* curr = dummy;
-    while(head2 != NULL)
-    {
-        Node* temp = Multiply_Linked_List(head1, head2->data);
-        Add_Linked_List(curr, temp);
+
+    // Each digit of b adds one shifted partial product
+    for (Node* q = b; q != NULL; q = q->next) {
+        Node* partial = Multiply_Linked_List(a, q->data);
+        Add_Linked_List(curr, partial);
+        freeList(partial);
         curr = curr->next;
-        head2 = head2->next;
     }
-    dummy = Reverse_Linked_List(dummy->next);
-    return Get_Number_From_Linked_List(dummy);
+
+    // Restore the input lists
+    reverseList(a);
+    reverseList(b);
+
+    Node* product = reverseList(dummy->next);
+    long long ans = Get_Number_From_Linked_List(product);
+    freeList(product);
+    delete dummy;
+    return ans;
 }
 
 /// LRU Cache
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-class LRUCache 
-{
-
+/// Time Complexity - O(1) for each get and put
+/// Space Complexity - O(capacity)
+class LRUCache {
+public:
+    class Node {
     public:
-    
-    class Node 
-    {
-        public:
         int key, value;
         Node* prev;
         Node* next;
-        
-        Node(int k, int v) 
-        {
+
+        Node(int k, int v) {
             key = k;
             value = v;
             prev = next = NULL;
         }
     };
-    
+
     int capacity;
     unordered_map<int, Node*> mp;
     Node* head;
     Node* tail;
-    
-    LRUCache(int cap) 
-    {
+
+    LRUCache(int cap) {
         capacity = cap;
-        
-        head = new Node(0, 0);  // dummy head
-        tail = new Node(0, 0);  // dummy tail
-        
+
+        head = new Node(0, 0);   // dummy head
+        tail = new Node(0, 0);   // dummy tail
         head->next = tail;
         tail->prev = head;
     }
-    
-    // Remove node from list
-    void remove(Node* node) 
-    {
+
+    ~LRUCache() {
+        Node* curr = head;
+        while (curr != NULL) {
+            Node* next = curr->next;
+            delete curr;
+            curr = next;
+        }
+    }
+
+    void remove(Node* node) {
         node->prev->next = node->next;
         node->next->prev = node->prev;
     }
-    
-    // Insert node right after head (most recent)
-    void insert(Node* node) 
-    {
+
+    // Insert right after head (most recent)
+    void insert(Node* node) {
         node->next = head->next;
         node->prev = head;
-        
+
         head->next->prev = node;
         head->next = node;
     }
-    
-    int get(int key) 
-    {
-        if (mp.find(key) == mp.end())
-        {
-            return -1;
-        }
-        
+
+    int get(int key) {
+        if (mp.find(key) == mp.end()) return -1;
+
         Node* node = mp[key];
-        
-        remove(node);   // move to front
+        remove(node);
         insert(node);
-        
         return node->value;
     }
-    
-    void put(int key, int value)
-    {
-        
-        if (mp.find(key) != mp.end()) 
-        {
-            // Update existing
+
+    void put(int key, int value) {
+        if (capacity <= 0) return;
+
+        if (mp.find(key) != mp.end()) {
             Node* node = mp[key];
             node->value = value;
-            
             remove(node);
             insert(node);
-        } 
-        else 
-        {
-            // New key
-            if (mp.size() == capacity) 
-            {
-                // Remove least recent (before tail)
+        } else {
+            // Remove the least recent node (just before tail)
+            if ((int)mp.size() >= capacity) {
                 Node* lru = tail->prev;
                 remove(lru);
                 mp.erase(lru->key);
                 delete lru;
             }
-            
+
             Node* node = new Node(key, value);
             mp[key] = node;
             insert(node);
