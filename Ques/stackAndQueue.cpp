@@ -1,33 +1,29 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
 
 /// Sort A Stack (Using Temporary Stack)
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n^2)
-void sortStack(stack<int>& s) 
-{
+/// Space Complexity - O(n)
+void sortStack(stack<int>& s) {
     stack<int> tempStack;
-    
-    while (!s.empty()) 
-    {
+
+    while (!s.empty()) {
         int current = s.top();
         s.pop();
-        
+
         // Move elements from tempStack back to s if they're greater than current
-        while (!tempStack.empty() && tempStack.top() > current) 
-        {
+        while (!tempStack.empty() && tempStack.top() > current) {
             s.push(tempStack.top());
             tempStack.pop();
         }
-        
+
         // Insert current in correct position
         tempStack.push(current);
     }
-    
+
     // Transfer sorted elements back to original stack
-    while (!tempStack.empty())
-    {
+    while (!tempStack.empty()) {
         s.push(tempStack.top());
         tempStack.pop();
     }
@@ -35,290 +31,250 @@ void sortStack(stack<int>& s)
 
 /// Next Greater Element II
 
+/// Time Complexity - O(n)
 /// Space Complexity - O(n)
-/// Time complexity - O(n)
-vector<int> nextGreaterElements(vector<int>& arr)
-{
-    int n = arr.size();
-    stack<int> s;
+vector<int> nextGreaterElements(vector<int>& nums) {
+    int n = static_cast<int>(nums.size());
+    vector<int> result(n, -1);
+    stack<int> st;
 
-    for(int i=n-2; i>=0; i--)
-    {
-        while(s.size() != 0 && s.top() <= arr[i])
-        {
-            s.pop();
-        }
-        s.push(arr[i]);
+    // Pre-load in reverse (n - 2 down to 0) so nums[0] sits on TOP
+    for (int i = n - 2; i >= 0; --i) {
+        st.push(nums[i]);
     }
-    return Get_Next_Greater_Element(arr, n, s);
+
+    // Standard right-to-left NGE pass
+    for (int i = n - 1; i >= 0; --i) {
+        while (!st.empty() && st.top() <= nums[i]) {
+            st.pop();
+        }
+        if (!st.empty()) {
+            result[i] = st.top();
+        }
+        st.push(nums[i]);
+    }
+
+    return result;
 }
 
-/// Minimum Arrow needed to burst all balloons
+/// Minimum Number Of Arrows To Burst Balloons
 
+/// Time Complexity - O(nlogn)
 /// Space Complexity - O(n)
-/// Time Complexity - O(nlogn) 
-int findMinArrowShots(vector<vector<int>>& arr) 
-{
+int findMinArrowShots(vector<vector<int>>& arr) {
     sort(arr.begin(), arr.end());
-    stack<pair<int,int>> st;
-    for(int i=0; i<arr.size(); i++)
-    {
-        if(st.size() != 0 && st.top().second >= arr[i][0])
-        {
+    stack<pair<int, int>> st;
+    for (int i = 0; i < arr.size(); i++) {
+        if (st.size() != 0 && st.top().second >= arr[i][0]) {
             st.top().second = min(st.top().second, arr[i][1]);
-        }
-        else
-        {
+        } else {
             st.push({arr[i][0], arr[i][1]});
         }
     }
     return st.size();
 }
 
-/// First negative integer in every window of size k
+/// First Negative Integer In Every Window Of Size K
 
-/// Space Complexity - O(n)
 /// Time Complexity - O(n)
-vector<int> printFirstNegativeInteger(vector<int> arr, int n, int k)
-{
+/// Space Complexity - O(k) for the queue, O(n) for the output
+vector<int> printFirstNegativeInteger(vector<int> arr, int n, int k) {
     vector<int> v;
-    queue<int> q;
-    for(int i=0; i<k-1; i++)
-    {
-        if(arr[i] < 0)
-        {
+    queue<int> q;   // negative numbers of the current window
+
+    for (int i = 0; i < k - 1; i++) {
+        if (arr[i] < 0) {
             q.push(arr[i]);
-            break;
         }
     }
+
     int j = 0;
-    for(int i=k-1; i<n; i++)
-    {
-        if(arr[i] < 0)
-        {
+    for (int i = k - 1; i < n; i++) {
+        if (arr[i] < 0) {
             q.push(arr[i]);
         }
-        if(q.size() != 0)
-        {
+        if (q.size() != 0) {
             v.push_back(q.front());
-            if(q.front() == arr[j])
-            {
+            // The first negative number leaves the window
+            if (q.front() == arr[j]) {
                 q.pop();
             }
-            j++;
-        }
-        else
-        {
+        } else {
             v.push_back(0);
         }
+        j++;
     }
     return v;
 }
 
 /// Celebrity Problem
 
-/// Space Complexity - O(n)
 /// Time Complexity - O(n)
-int celebrity(vector<vector<int>> &arr, int n)
-{
-    stack<int> s;
-    for(int i=0; i<n; i++)
-    {
-        s.push(i);
-    }
-    int a;
-    int b;
-    while(s.size() != 1)
-    {
-        a = s.top();
-        s.pop();
-        b = s.top();
-        s.pop();
-        if(arr[a][b] == 1)
-        {
-            s.push(b);
-        }
-        else if(arr[b][a] == 1)
-        {
-            s.push(a);
-        }
-    }
-    if(s.size() == 0)
-    {
+/// Space Complexity - O(n)
+int findCelebrityStack(const vector<vector<int>>& mat) {
+    int n = static_cast<int>(mat.size());
+    if (n == 0) {
         return -1;
     }
-    int index = s.top();
-    for(int i=0; i<n; i++)
-    {
-        if(arr[index][i] == 1)
-        {
+
+    stack<int> st;
+    for (int i = 0; i < n; ++i) {
+        st.push(i);
+    }
+
+    while (st.size() > 1) {
+        int a = st.top(); st.pop();
+        int b = st.top(); st.pop();
+
+        if (mat[a][b] == 1) {
+            st.push(b); // a knows b -> discard a, keep b
+        } else {
+            st.push(a); // a does not know b -> discard b, keep a
+        }
+    }
+
+    int cand = st.top();
+
+    for (int k = 0; k < n; ++k) {
+        if (k != cand && (mat[cand][k] == 1 || mat[k][cand] == 0)) {
             return -1;
         }
     }
-    for(int j=0; j<n; j++)
-    {
-        if(j != index && arr[j][index] == 0)
-        {
-            return -1;
-        }
-    }
-    return index;
+
+    return cand;
 }
 
-/// Will Person Able to Attend N Meetings or Not
-/// Over Lapping Intervals
+/// Merge Overlapping Intervals
 
-/// Space Complexity - O(1)
 /// Time Complexity - O(nlogn)
-void overlappedInterval(vector<pair<int,int>>& arr)
-{
+/// Space Complexity - O(n)
+void overlappedInterval(vector<pair<int, int>>& arr) {
+    if (arr.empty()) return;
+
     sort(arr.begin(), arr.end());
-    stack<pair<int,int>> s;
+    stack<pair<int, int>> s;
     s.push(arr[0]);
-    for(int i=1; i<arr.size(); i++)
-    {
-        if(s.top().second >= arr[i].first)
-        {
+    for (int i = 1; i < arr.size(); i++) {
+        if (s.top().second >= arr[i].first) {
             s.top().second = max(s.top().second, arr[i].second);
-        }
-        else
-        {
+        } else {
             s.push(arr[i]);
         }
     }
-    while(s.size() != 0)
-    {
-         cout<<s.top().first<<" "<<s.top().second<<endl;
-         s.pop();
+    while (s.size() != 0) {
+        cout << s.top().first << " " << s.top().second << endl;
+        s.pop();
     }
 }
 
-/// Shortest Subarray With Sum Atleast K
+/// Shortest Subarray With Sum At Least K
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int shortestSubarray(vector<int>& arr, int K)
-{
-    vector<long long> prefixSum(arr.size(), 0);
-    prefixSum[0] = arr[0];
+/// Space Complexity - O(n)
+int shortestSubarray(vector<int>& nums, int k) {
+    int n = nums.size();
 
-    for(int i=1; i<arr.size(); i++)
-    {
-        prefixSum[i] = prefixSum[i - 1] + arr[i];
+    vector<long long> prefix(n + 1, 0);
+    for (int i = 0; i < n; i++) {
+        prefix[i + 1] = prefix[i] + nums[i];
     }
-    
-    deque<int> dq;
-    int minLen = INT_MAX;
 
-    for(int j=0; j<arr.size(); j++)
-    {
-        if(prefixSum[j] >= K)
-        {
-            minLen = min(minLen, j + 1);
-        }
+    deque<int> dq;   // stores indices into prefix[], increasing prefix values front to back
+    int result = INT_MAX;
 
-        while(dq.size() != 0 && prefixSum[j] - prefixSum[dq.front()] >= K)
-        {
-            minLen = min(minLen, j - dq.front());
+    for (int j = 0; j <= n; j++) {
+        // Check if we can form a valid subarray ending at j-1 (i.e., using prefix[j])
+        while (!dq.empty() && prefix[j] - prefix[dq.front()] >= k) {
+            result = min(result, j - dq.front());
             dq.pop_front();
         }
 
-        while(dq.size() != 0 && prefixSum[j] <= prefixSum[dq.back()])
-        {
+        // Maintain increasing order in the deque
+        while (!dq.empty() && prefix[j] <= prefix[dq.back()]) {
             dq.pop_back();
         }
 
         dq.push_back(j);
     }
-    return minLen == INT_MAX ? -1 : minLen;
+
+    return (result == INT_MAX) ? -1 : result;
 }
 
 /// Sliding Window Maximum
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-vector<int> maxSlidingWindow(vector<int>& arr, int k) 
-{
+/// Space Complexity - O(k) for the deque, O(n) for the output
+vector<int> maxSlidingWindow(vector<int>& arr, int k) {
     vector<int> res;
     deque<int> dq;
 
-    for(int i=0; i<arr.size(); i++) 
-    {
-        while(dq.size() != 0 && dq.front() <= i - k)
-        {
+    for (int i = 0; i < arr.size(); i++) {
+        while (dq.size() != 0 && dq.front() <= i - k) {
             dq.pop_front();
         }
-        while(dq.size() != 0 && arr[dq.back()] <= arr[i])
-        {
+        while (dq.size() != 0 && arr[dq.back()] <= arr[i]) {
             dq.pop_back();
         }
         dq.push_back(i);
-        if(i >= k - 1)
-        {
+        if (i >= k - 1) {
             res.push_back(arr[dq.front()]);
         }
     }
-    return res; 
+    return res;
 }
 
-/// Sum of Subarray Minimums
+/// Sum Of Subarray Minimums
 
+/// Time Complexity - O(n)
 /// Space Complexity - O(n)
-/// Time Complexity - O(n) 
-int sumSubarrayMins(vector<int>& arr)
-{
+int sumSubarrayMins(vector<int>& arr) {
+    const long long MOD = 1e9 + 7;
     int n = arr.size();
-    int sum = 0;
+    long long sum = 0;
 
     vector<int> next_smaller(n, n);
     vector<int> prev_smaller(n, -1);
 
     stack<int> st;
 
-    for(int i=0; i<n; i++)
-    {
-        while(st.size() != 0 && arr[st.top()] >= arr[i])
-        {
+    // Previous strictly smaller element
+    for (int i = 0; i < n; i++) {
+        while (st.size() != 0 && arr[st.top()] >= arr[i]) {
             st.pop();
         }
-        if(st.size() != 0)
-        {
+        if (st.size() != 0) {
             prev_smaller[i] = st.top();
         }
         st.push(i);
     }
 
-    while(st.size() != 0)
-    {
+    while (st.size() != 0) {
         st.pop();
     }
 
-    for(int i=n-1; i>=0; i--)
-    {
-        while(st.size() != 0 && arr[st.top()] > arr[i])
-        {
+    // Next smaller or equal element (so equal values are counted only once)
+    for (int i = n - 1; i >= 0; i--) {
+        while (st.size() != 0 && arr[st.top()] > arr[i]) {
             st.pop();
         }
-        if(st.size() != 0)
-        {
+        if (st.size() != 0) {
             next_smaller[i] = st.top();
         }
         st.push(i);
     }
 
-    for(int i=0; i<n; i++)
-    {
-        sum += (i - prev_smaller[i]) * (next_smaller[i] - i) * arr[i];
+    for (int i = 0; i < n; i++) {
+        long long count = 1LL * (i - prev_smaller[i]) * (next_smaller[i] - i);
+        sum = (sum + count % MOD * arr[i]) % MOD;
     }
     return sum;
 }
 
-/// Find maximum equal sum of every three stacks
+/// Maximum Equal Sum Of Three Stacks
 
-/// Space Complexity - O(1) 
-/// Time Complexity - O(max(n1,n2,n3))
-int maxSum(vector<int>& stack1, vector<int>& stack2, vector<int>& stack3, int n1, int n2, int n3)
-{
+/// Time Complexity - O(n1 + n2 + n3)
+/// Space Complexity - O(1)
+int maxSum(vector<int>& stack1, vector<int>& stack2, vector<int>& stack3, int n1, int n2, int n3) {
     int sum1 = accumulate(stack1.begin(), stack1.end(), 0);
     int sum2 = accumulate(stack2.begin(), stack2.end(), 0);
     int sum3 = accumulate(stack3.begin(), stack3.end(), 0);
@@ -326,27 +282,19 @@ int maxSum(vector<int>& stack1, vector<int>& stack2, vector<int>& stack3, int n1
     int top1 = 0;
     int top2 = 0;
     int top3 = 0;
-    while(true)
-    {
-        if(top1 == n1 || top2 == n2 || top3 == n3)
-        {
+    while (true) {
+        if (top1 == n1 || top2 == n2 || top3 == n3) {
             return 0;
         }
-        if (sum1 == sum2 && sum2 == sum3)
-        {
+        if (sum1 == sum2 && sum2 == sum3) {
             return sum1;
         }
 
-        if(sum1 >= sum2 && sum1 >= sum3)
-        {
+        if (sum1 >= sum2 && sum1 >= sum3) {
             sum1 -= stack1[top1++];
-        }
-        else if(sum2 >= sum1 && sum2 >= sum3)
-        {
+        } else if (sum2 >= sum1 && sum2 >= sum3) {
             sum2 -= stack2[top2++];
-        }
-        else if(sum3 >= sum2 && sum3 >= sum1)
-        {
+        } else if (sum3 >= sum2 && sum3 >= sum1) {
             sum3 -= stack3[top3++];
         }
     }
@@ -354,132 +302,102 @@ int maxSum(vector<int>& stack1, vector<int>& stack2, vector<int>& stack3, int n1
 
 /// Maximum Subarray Min-Product
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int maxSumMinProduct(vector<int>& arr)
-{
-    int n = arr.size();
-    vector<int> L_small(n, -1);
-    vector<int> R_small(n, n);
+/// Space Complexity - O(n)
+int maxSumMinProduct(vector<int>& nums) {
+    const long long MOD = 1e9 + 7;
+    int n = nums.size();
 
+    vector<long long> prefix(n + 1, 0);
+    for (int i = 0; i < n; i++) {
+        prefix[i + 1] = prefix[i] + nums[i];
+    }
+
+    vector<int> left(n, -1), right(n, n);
     stack<int> st;
 
-    for(int i=0;i<n;i++)
-    {
-        while(st.size() != 0 && arr[st.top()] >= arr[i])
-        {
+    // Find left[i]: nearest STRICTLY smaller element to the left
+    for (int i = 0; i < n; i++) {
+        while (!st.empty() && nums[st.top()] >= nums[i]) {
             st.pop();
         }
-        if(st.size() == 0)
-        {
-            L_small[i] = -1;
-        }
-        else
-        {
-            L_small[i] = st.top();
-        }
+        left[i] = st.empty() ? -1 : st.top();
         st.push(i);
     }
 
-    while(st.size() != 0)
-    {
-        st.pop();
-    }
+    while (!st.empty()) st.pop();
 
-    for(int i=n-1; i>=0; i--)
-    {
-        while(st.size() != 0 && arr[st.top()] >= arr[i])
-        {
+    // Find right[i]: nearest STRICTLY smaller element to the right
+    for (int i = n - 1; i >= 0; i--) {
+        while (!st.empty() && nums[st.top()] >= nums[i]) {
             st.pop();
         }
-        if(st.size() == 0)
-        {
-            R_small[i] = n;
-        }
-        else
-        {
-            R_small[i] = st.top();
-        }
+        right[i] = st.empty() ? n : st.top();
         st.push(i);
     }
 
-    vector<long long int> prefix_sum(n, 0);
-    prefix_sum[0] = arr[0];
-    for(int i=1; i<n; i++)
-    {
-        prefix_sum[i] = prefix_sum[i - 1] + (1LL * arr[i]);
+    long long maxProduct = 0;
+    for (int i = 0; i < n; i++) {
+        long long subarraySum = prefix[right[i]] - prefix[left[i] + 1];
+        long long product = (long long)nums[i] * subarraySum;
+        maxProduct = max(maxProduct, product);
     }
 
-    long long ans = INT_MIN;
-    for(int i=0;i<n;i++)
-    {
-        long long left = (L_small[i] == -1) ? 0 : prefix_sum[L_small[i]];
-        long long right = prefix_sum[R_small[i] - 1];
-
-        long long curr = ((right - left) * arr[i]);
-        ans = max(ans, curr);
-    }
-
-    return (ans % mod);
+    return (int)(maxProduct % MOD);
 }
 
-/// Minimum Jumps to Reach Home
+/// Minimum Jumps To Reach Home
 
-/// Space Complexity - O(n + 2 * far)
-/// Time Complexity - O(far) 
-int minimumJumps(vector<int>& forbidden, int a, int b, int x)
-{
-	unordered_set<int> st(forbidden.begin(), forbidden.end());
-	int far = *max_element(forbidden.begin(), forbidden.end()) + a + b;
-    
+/// Time Complexity - O(far) where far = max(x, max(forbidden)) + a + b
+/// Space Complexity - O(far + m) where m = forbidden.size()
+int minimumJumps(vector<int>& forbidden, int a, int b, int x) {
+    unordered_set<int> st(forbidden.begin(), forbidden.end());
+    int maxForbidden = forbidden.empty() ? 0 : *max_element(forbidden.begin(), forbidden.end());
+    int far = max(x, maxForbidden) + a + b;
+
+    // visited[0][pos] = reached by a forward jump, visited[1][pos] = reached by a backward jump
     vector<vector<int>> visited(2, vector<int>(far + 1, 0));
 
-	queue<pair<int,bool>> q;
-	q.push({0,false});
+    queue<pair<int, bool>> q;   // (position, last jump was backward)
+    q.push({0, false});
+    visited[0][0] = 1;
+    visited[1][0] = 1;
 
-	visited[0][0] = 1;
-	visited[1][0] = 1;
+    int ans = 0;
+    while (q.size() != 0) {
+        int len = q.size();
+        for (int i = 0; i < len; i++) {
+            int curr = q.front().first;
+            bool flag = q.front().second;
+            q.pop();
+            if (curr == x) {
+                return ans;
+            }
 
-	int ans = 0;
-	while(q.size() != 0)
-    {
-		int len = q.size();
-        for(int i=0; i<len; i++)
-        {
-			int curr = q.front().first;
-			bool flag = q.front().second;
-			if(curr == x)
-            {
-				return ans;
-			}
-			q.pop();
-			int forward = curr + a;
-			int backward = curr - b;
-			if(forward <= far && visited[0][forward] == 0 && st.find(forward) == st.end())
-            {
-				q.push({forward, false});
-				visited[0][forward] = 1;
-			}
-			if(backward >=0 && visited[1][backward] == 0 && st.find(backward) == st.end() && flag == false)
-            {
-				q.push({backward, true});
-				visited[1][backward] = 1;
-			}
-		}
-		ans++;
-	}
-	return -1;
+            int forward = curr + a;
+            int backward = curr - b;
+            if (forward <= far && visited[0][forward] == 0 && st.find(forward) == st.end()) {
+                q.push({forward, false});
+                visited[0][forward] = 1;
+            }
+            // Two backward jumps in a row are not allowed
+            if (backward >= 0 && flag == false && visited[1][backward] == 0 && st.find(backward) == st.end()) {
+                q.push({backward, true});
+                visited[1][backward] = 1;
+            }
+        }
+        ans++;
+    }
+    return -1;
 }
 
 /// Car Fleet
 
+/// Time Complexity - O(nlogn)
 /// Space Complexity - O(n)
-/// Time Complexity - O(nlogn) 
-int carFleet(int target, vector<int> &position, vector<int> &speed)
-{
+int carFleet(int target, vector<int> &position, vector<int> &speed) {
     vector<pair<int, double>> cars;
-    for(int i=0; i<position.size(); i++)
-    {
+    for (int i = 0; i < position.size(); i++) {
         int pos = position[i];
         double time = ((target - position[i]) * 1.0 / speed[i]);
         cars.push_back(make_pair(pos, time));
@@ -489,10 +407,8 @@ int carFleet(int target, vector<int> &position, vector<int> &speed)
 
     stack<double> st;
 
-    for(int i=0; i<cars.size(); i++)
-    {
-        while(st.size() != 0 && cars[i].second >= st.top())
-        {
+    for (int i = 0; i < cars.size(); i++) {
+        while (st.size() != 0 && cars[i].second >= st.top()) {
             st.pop();
         }
         st.push(cars[i].second);
@@ -502,408 +418,213 @@ int carFleet(int target, vector<int> &position, vector<int> &speed)
 
 /// Race Car
 
+/// Time Complexity - O(TlogT) where T = target
 /// Space Complexity - O(TlogT) where T = target
-/// Time Complexity - O(TlogT) 
-int racecar(int target) 
-{
-    queue<vector<long long>> q;
-    q.push({0, 0, 1});
+int racecar(int target) {
+    queue<pair<int, int>> q;                       // position, speed
+    set<pair<int, int>> visited;
+    q.push({0, 1});
+    visited.insert({0, 1});
+    int steps = 0;
 
-    while(q.size() != 0)
-    {
-        vector<long long> item = q.front();
-        q.pop();
-        //auto [moves, pos, speed] = q.front();
-        long long moves = item[0];
-        long long pos = item[1];
-        long long speed = item[2];
-        
-        if(pos == target)
-        {
-            return moves;
+    while (!q.empty()) {
+        int sz = q.size();
+        while (sz--) {
+            auto [pos, speed] = q.front();
+            q.pop();
+            if (pos == target) return steps;
+
+            int np = pos + speed, ns = speed * 2;          // A
+            if (abs(np) <= 2 * target && !visited.count({np, ns})) {
+                visited.insert({np, ns});
+                q.push({np, ns});
+            }
+
+            int rs = speed > 0 ? -1 : 1;                   // R
+            if (!visited.count({pos, rs})) {
+                visited.insert({pos, rs});
+                q.push({pos, rs});
+            }
         }
-        
-        q.push({moves + 1, pos + speed, speed * 2});
-        if((pos + speed > target && speed > 0) || (pos + speed < target && speed < 0))
-        {
-            speed = (speed > 0) ? -1 : 1;
-            q.push({moves + 1, pos, speed});
-        }
+        steps++;
     }
     return -1;
 }
 
-/// Maximum Subarray Min-Product
+/// Find The Most Competitive Subsequence
 
-/// Space Complexity - O(n)
-/// Time Complexity - O(n) 
-int maxSumMinProduct(vector<int>& arr)
-{
-    int n = arr.size();
-    vector<int> L_small(n, -1);
-    vector<int> R_small(n, n);
+/// Time Complexity - O(n)
+/// Space Complexity - O(k)
+vector<int> mostCompetitive(vector<int>& nums, int k) {
+    int n = nums.size();
+    vector<int> st;                                   // the answer being built
 
-    stack<int> st;
-
-    for(int i=0;i<n;i++)
-    {
-        while(st.size() != 0 && arr[st.top()] >= arr[i])
-        {
-            st.pop();
+    for (int i = 0; i < n; i++) {
+        // pop while the top is bigger AND enough numbers remain to still reach size k
+        while (!st.empty() && st.back() > nums[i] && (int)st.size() - 1 + (n - i) >= k) {
+            st.pop_back();
         }
-        if(st.size() == 0)
-        {
-            L_small[i] = -1;
-        }
-        else
-        {
-            L_small[i] = st.top();
-        }
-        st.push(i);
-    }
-
-    while(st.size() != 0)
-    {
-        st.pop();
-    }
-
-    for(int i=n-1; i>=0; i--)
-    {
-        while(st.size() != 0 && arr[st.top()] >= arr[i])
-        {
-            st.pop();
-        }
-        if(st.size() == 0)
-        {
-            R_small[i] = n;
-        }
-        else
-        {
-            R_small[i] = st.top();
-        }
-        st.push(i);
-    }
-
-    vector<int> prefix_sum(n, 0);
-    prefix_sum[0] = arr[0];
-    for(int i=1; i<n; i++)
-    {
-        prefix_sum[i] = prefix_sum[i - 1] + (1LL * arr[i]);
-    }
-
-    int ans = INT_MIN;
-    for(int i=0;i<n;i++)
-    {
-        int left = (L_small[i] == -1) ? 0 : prefix_sum[L_small[i]];
-        int right = prefix_sum[R_small[i] - 1];
-
-        int curr = ((right - left) * arr[i]);
-        ans = max(ans, curr);
-    }
-    return ans;
-}
-
-/// Find the Most Competitive Subsequence
-
-/// Space Complexity - O(n)
-/// Time Complexity - O(n) 
-vector<int> mostCompetitive(vector<int>& arr, int k)
-{
-    vector<int> ans;
-    int n = arr.size();
-    stack<int> s;
-
-    for(int i=0; i<n; i++)
-    {
-        while(s.size() != 0 && arr[i] < s.top() && s.size() - 1 + (n - i) >= k)
-        {
-            s.pop();
-        }
-        if(s.size() < k)
-        {
-            s.push(arr[i]);
+        if ((int)st.size() < k) {
+            st.push_back(nums[i]);
         }
     }
-
-    while(s.size() != 0)
-    {
-        ans.push_back(s.top());
-        s.pop();
-    }
-    reverse(ans.begin(), ans.end());
-    return ans;
+    return st;
 }
 
 /// Find The Number Of Subarrays Where Boundary Elements Are Maximum
 
+/// Time Complexity - O(n)
 /// Space Complexity - O(n)
-/// Time Complexity - O(n)
-vector<int> getPreviousGreaterElement(vector<int>& nums) {
-    int n = nums.size();
-    vector<int> result(n, -1);
-    stack<int> st; // stores elements (not indexes)
+long long numberOfSubarrays(vector<int>& nums) {
+    vector<pair<int, int>> st;                    // (value, count), values strictly decreasing
+    long long ans = 0;
 
-    for (int i = 0; i < n; i++) {
-        // Pop all elements smaller or equal to current
-        while (!st.empty() && st.top() <= nums[i]) {
-            st.pop();
-        }
+    for (int x : nums) {
+        while (!st.empty() && st.back().first < x) st.pop_back();   // smaller values are blocked by x
 
-        // If stack not empty → top is previous greater
-        if (!st.empty()) {
-            result[i] = st.top();
-        }
+        if (!st.empty() && st.back().first == x) st.back().second++;
+        else st.push_back({x, 1});
 
-        // Push current element for future comparisons
-        st.push(nums[i]);
+        ans += st.back().second;                  // x paired with each equal earlier x, and itself
     }
-
-    return result;
-}
-    
-long long numberOfSubarrays(vector<int>& nums) 
-{
-    long long result = 0;
-    vector<int> pGreater = getPreviousGreaterElement(nums);
-    unordered_map<int, vector<int>> indices;
-    for (int i=0; i<nums.size(); i++)
-    {
-        auto& v = indices[nums[i]];
-        v.push_back(i);
-        result += v.end() - upper_bound(v.begin(), v.end(), pGreater[i]);
-    }
-    return result;
+    return ans;
 }
 
-/// Minimum Operations to Convert All Elements to Zero
+/// Minimum Operations To Convert All Elements To Zero
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int minOperations(vector<int>& nums) 
-{
-    vector<int> stack;
+/// Space Complexity - O(n)
+int minOperations(vector<int>& nums) {
+    vector<int> st;
     int res = 0;
-    for (int num : nums) 
-    {
-        while (!stack.empty() && stack.back() > num)
-            stack.pop_back();
-        
-        if (num == 0)
-            continue;
-        if (stack.empty() || stack.back() < num) 
-        {
+    for (int num : nums) {
+        while (!st.empty() && st.back() > num) {
+            st.pop_back();
+        }
+        if (num == 0) continue;
+        if (st.empty() || st.back() < num) {
             res++;
-            stack.push_back(num);
+            st.push_back(num);
         }
     }
     return res;
 }
 
-/// Redunctant brackets
+/// Redundant Brackets
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int Count_Redunctant_Bracket(string str)
-{
+/// Space Complexity - O(n)
+int Count_Redunctant_Bracket(string str) {
     int count = 0;
     stack<char> st;
-    for(auto ch : str)
-    {
-        if(ch == ')')
-        {
-            bool flag = true;
-            while(st.top() != '(')
-            {
+    for (auto ch : str) {
+        if (ch == ')') {
+            bool flag = true;   // true if there is no operator inside the brackets
+            while (!st.empty() && st.top() != '(') {
                 char opt = st.top();
-                if(opt == '*' || opt == '/' || opt == '+' || opt == '-')
-                {
+                if (opt == '*' || opt == '/' || opt == '+' || opt == '-') {
                     flag = false;
                 }
                 st.pop();
             }
-            st.pop();
-            if(flag == true)
-            {
+            if (!st.empty()) {
+                st.pop();
+            }
+            if (flag == true) {
                 count++;
             }
-        }
-        else
-        {
+        } else {
             st.push(ch);
         }
     }
     return count;
 }
 
-/// Check if a Parentheses String Can Be Valid
+/// Check If A Parentheses String Can Be Valid
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-bool canBeValid(string str, string locked)
-{
-    stack<int> star;
-    stack<int> open;
+/// Space Complexity - O(n)
+bool canBeValid(string str, string locked) {
+    // Odd length can never be balanced
+    if (str.size() % 2 != 0) return false;
 
-    for(int i=0; i<str.size(); i++)
-    {
-        if(locked[i] == '0')
-        {
+    stack<int> star;   // indices of unlocked characters (can be '(' or ')')
+    stack<int> open;   // indices of locked '('
+
+    for (int i = 0; i < (int)str.size(); i++) {
+        if (locked[i] == '0') {
             star.push(i);
-        }
-        else
-        {
-            if(str[i] == '(')
-            {
-                open.push(i);
-            }
-            else
-            {
-                if(open.size() != 0)
-                {
-                    open.pop();
-                }
-                else if(star.size() != 0)
-                {
-                    star.pop();
-                }
-                else
-                {
-                    return false;
-                }
-            }
+        } else if (str[i] == '(') {
+            open.push(i);
+        } else {                                    // locked ')'
+            if (!open.empty()) open.pop();          // match with a locked '(' first
+            else if (!star.empty()) star.pop();     // else use an unlocked one as '('
+            else return false;                      // nothing can match this ')'
         }
     }
 
-    while(open.size() != 0 && star.size() != 0)
-    {
-        if(open.top() > star.top())
-        {
-            return false;
-        }
+    // Remaining locked '(' must be closed by an unlocked character AFTER it
+    while (!open.empty() && !star.empty()) {
+        if (open.top() > star.top()) return false;  // unlocked char is before '(', cannot close it
         open.pop();
         star.pop();
     }
-    return star.size() % 2 != 0 ? false : true;
+    return open.empty();
 }
 
-/// Valid Parenthesis String
+/// Minimum Insertions To Balance A Parentheses String
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-bool checkValidString(string str)
-{
-    stack<int> open;
-    stack<int> star;
-    for(int i=0; i<str.size(); i++)
-    {
-        if(str[i] == '(')
-        {
-            open.push(i);
-        }
-        else if(str[i] == ')')
-        {
-            if(open.size() != 0)
-            {
-                open.pop();
-            }
-            else if(star.size() != 0)
-            {
-                star.pop();
-            }
-            else
-            {
-                return false;
-            }
-        }
-        else
-        {
-            star.push(i);
-        }
-    }
-
-    while(open.size() != 0 && star.size() != 0)
-    {
-        int star_idx = star.top();
-        star.pop();
-        int open_idx = open.top();
-        if(open_idx < star_idx)
-        {
-            open.pop();
-        }
-    }
-    return open.size() == 0 ? true : false;
-}
-
-/// Minimum Insertions to Balance a Parentheses String
-
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-int minInsertions(string str)
-{
+/// Space Complexity - O(1)
+int minInsertions(string str) {
+    int n = str.size();
     int open_count = 0;
     int open_need = 0;
     int close_need = 0;
 
-    for(int i=0; i<str.size(); i++)
-    {
-        if(str[i] == '(')
-        {
+    for (int i = 0; i < n; i++) {
+        if (str[i] == '(') {
             open_count++;
-        }
-        else
-        {
-            if(i < str.size() - 1 && str[i + 1] == ')')
-            {
-                if(open_count == 0)
-                {
+        } else {
+            if (i + 1 < n && str[i + 1] == ')') {
+                // "))" found
+                if (open_count == 0) {
                     open_need++;
-                }
-                else
-                {
+                } else {
                     open_count--;
                 }
                 i++;
-            }
-            else
-            {
-                if(open_count == 0)
-                {
+            } else {
+                // Single ')', one more ')' is needed
+                if (open_count == 0) {
                     open_need++;
                     close_need++;
-                }
-                else
-                {
+                } else {
                     open_count--;
                     close_need++;
                 }
             }
         }
     }
-    return (open_count * 2 + open_need + close_need);
+    return open_count * 2 + open_need + close_need;
 }
 
 /// Remove Outermost Parentheses
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-string removeOuterParentheses(string str)
-{
+/// Space Complexity - O(n)
+string removeOuterParentheses(string str) {
     stack<char> st;
     string output = "";
     int j = 1;
     int n = str.size();
-    for(int i=0; i<n; i++)
-    {
-        if(st.size() != 0 && str[i] == ')')
-        {
+    for (int i = 0; i < n; i++) {
+        if (st.size() != 0 && str[i] == ')') {
             st.pop();
-        }
-        else
-        {
+        } else {
             st.push(str[i]);
         }
-        if(st.size() == 0)
-        {
+        if (st.size() == 0) {
             output += str.substr(j, i - j);
             j = i + 2;
         }
@@ -911,166 +632,132 @@ string removeOuterParentheses(string str)
     return output;
 }
 
-/// Longest valid Parentheses
+/// Longest Valid Parentheses
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int longestValidParentheses(string str) 
-{
+/// Space Complexity - O(n)
+int longestValidParentheses(string s) {
     stack<int> st;
-    st.push(-1);  // Base for valid substring
+    st.push(-1);                          // index just before the current valid window
+    int ans = 0;
 
-    int maxLen = 0;
-
-    for (int i = 0; i < str.size(); i++) 
-    {
-        if (str[i] == '(') 
-        {
+    for (int i = 0; i < (int)s.size(); i++) {
+        if (s[i] == '(') {
             st.push(i);
-        } 
-        else 
-        {
-            st.pop();  // Pop matching '('
-
-            if (st.empty())
-            {
-                // No base index → push current ')'
-                st.push(i);
-            } 
-            else 
-            {
-                // Valid substring length
-                maxLen = max(maxLen, i - st.top());
-            }
+        } else {
+            st.pop();
+            if (st.empty()) st.push(i);   // unmatched ')': it becomes the new base
+            else ans = max(ans, i - st.top());
         }
     }
-    return maxLen;
+    return ans;
 }
 
-/// Minimum Remove to Make Valid Parentheses
+/// Minimum Remove To Make Valid Parentheses
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-string minRemoveToMakeValid(string str)
-{
-    stack<int> index;
-    for (int i=0; i<str.size(); i++)
-    {
-        if(str[i] == '(')
-        {
-            index.push(i);
+/// Space Complexity - O(n)
+string minRemoveToMakeValid(string s) {
+    stack<int> st;
+    unordered_set<int> toRemove;
+
+    for (int i = 0; i < s.size(); i++) {
+        if (s[i] == '(') {
+            st.push(i);
+        } else if (s[i] == ')') {
+            if (!st.empty()) {
+                st.pop();   // matched! this '(' and this ')' are both valid
+            } else {
+                toRemove.insert(i);   // unmatched ')' — remove it
+            }
         }
-        else if(str[i] == ')')
-        {
-            if(index.size() != 0 && str[index.top()] == '(')
-            {
-                index.pop();
-            }
-            else
-            {
-                index.push(i);
-            }
+        // letters are ignored entirely
+    }
+
+    // Whatever '(' indices remain unmatched — mark for removal too
+    while (!st.empty()) {
+        toRemove.insert(st.top());
+        st.pop();
+    }
+
+    string result;
+    for (int i = 0; i < s.size(); i++) {
+        if (!toRemove.count(i)) {
+            result += s[i];
         }
     }
 
-    while(index.size() != 0)
-    {
-        int i = index.top();
-        index.pop();
-        str.erase(str.begin() + i);
-    }
-    return str;
+    return result;
 }
 
 /// Remove Invalid Parentheses
 
-/// Space Complexity - O(n^k) 
-/// Time Complexity - O(n * n^k)
-unordered_set<string> s;
-int Get_Minimum_Removal(string str)
-{
-    stack<char> st;
-    for(int i=0; i<str.size(); i++)
-    {
-        if(str[i] == '(')
-        {
-            st.push(str[i]);
-        }
-        else if(str[i] == ')')
-        {
-            if(st.size() != 0 && st.top() == '(')
-            {
-                st.pop();
-            }
-            else
-            {
-                st.push(str[i]);
-            }
+/// Time Complexity - O(n * n^k) where k = minimum number of removals
+/// Space Complexity - O(n * n^k) for the visited set of strings, O(k) recursion stack
+bool isValid(const string& t) {
+    int bal = 0;
+    for (char c : t) {
+        if (c == '(') bal++;
+        else if (c == ')') {
+            if (--bal < 0) return false;
         }
     }
-    return st.size();
+    return bal == 0;
 }
 
-void Remove_Invalid_Parentheses(string str, int minInv, vector<string>& res)
-{
-    if(s.find(str) != s.end())
-    {
-        return;
-    }
-    s.insert(str);
-    if(minInv == 0)
-    {
-        if(Get_Minimum_Removal(str) == 0)
-        {
-            res.push_back(str);
-        }
-        return;
-    }
+void go(const string& s, int start, int remL, int remR, unordered_set<string>& visited, vector<string>& res) {
+    if (!visited.insert(s).second) return;              // this exact string was already explored
 
-    for(int i=0; i<str.size(); i++)
-    {
-        string left = str.substr(0, i);
-        string right = str.substr(i + 1);
-        Remove_Invalid_Parentheses(left + right, minInv - 1, res);
+    if (remL == 0 && remR == 0) {
+        if (isValid(s)) res.push_back(s);
+        return;
+    }
+    for (int i = start; i < (int)s.size(); i++) {
+        if (s[i] == '(' && remL > 0)
+            go(s.substr(0, i) + s.substr(i + 1), i, remL - 1, remR, visited, res);
+        if (s[i] == ')' && remR > 0)
+            go(s.substr(0, i) + s.substr(i + 1), i, remL, remR - 1, visited, res);
     }
 }
 
-vector<string> removeInvalidParentheses(string str)
-{
+vector<string> removeInvalidParentheses(string s) {
+    int remL = 0, remR = 0;
+    for (char c : s) {
+        if (c == '(') remL++;
+        else if (c == ')') {
+            if (remL > 0) remL--;      // matched with an earlier '('
+            else remR++;               // nothing to match: this ')' must go
+        }
+    }
+    unordered_set<string> visited;
     vector<string> res;
-    Remove_Invalid_Parentheses(str, Get_Minimum_Removal(str), res);
+    go(s, 0, remL, remR, visited, res);
     return res;
 }
 
-/// Score of Parentheses
+/// Score Of Parentheses
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int scoreOfParentheses(string str)
-{
+/// Space Complexity - O(n)
+int scoreOfParentheses(string str) {
     stack<int> st;
-    for(int i=0; i<str.size(); i++)
-    {
-        if(str[i] == '(')
-        {
-            st.push(-1);
-        }
-        else
-        {
+
+    for (int i = 0; i < (int)str.size(); i++) {
+        if (str[i] == '(') {
+            st.push(-1);                                // -1 marks an open bracket
+        } else {
             int temp = 0;
-            while(st.size() != 0 && st.top() != -1)
-            {
+            while (!st.empty() && st.top() != -1) {     // add up everything inside this pair
                 temp += st.top();
                 st.pop();
             }
-            st.pop();
-            int score = max(2 * temp, 1);
-            st.push(score);
+            st.pop();                                   // remove the '(' marker
+            st.push(max(2 * temp, 1));                  // "()" -> 1, "(A)" -> 2 * A
         }
     }
+
     int res = 0;
-    while(st.size() != 0)
-    {
+    while (!st.empty()) {                               // add up the top-level parts: A + B + ...
         res += st.top();
         st.pop();
     }
@@ -1079,104 +766,71 @@ int scoreOfParentheses(string str)
 
 /// Number Of Atoms
 
-/// Space Complexity - O(n * k + klogk) 
-/// Time Complexity - O(n * k) k = number of unique Atoms
-string countOfAtoms(string formula) 
-{
-    int n = formula.length();
-        
-    stack<unordered_map<string, int>> st;
-    unordered_map<string, int> emptyMap;
-    st.push(emptyMap);
+/// Time Complexity - O(n * k * logk) where k = number of unique atoms
+/// Space Complexity - O(n * k)
+string countOfAtoms(string formula) {
+    int i = 0, n = formula.size();
+    stack<map<string, int>> st;
+    st.push({});   // outermost level
 
-    int i = 0;
+    while (i < n) {
+        char c = formula[i];
 
-    while (i < n) 
-    {
-        if (formula[i] == '(')
-        {
-            st.push(emptyMap);
+        if (c == '(') {
+            st.push({});
             i++;
-        } 
-        else if (formula[i] == ')') 
-        {
-            unordered_map<string, int> currMap = st.top();
+        } else if (c == ')') {
+            map<string, int> top = st.top();
             st.pop();
             i++;
 
-            string multiplier;
-            while (i < formula.length() && isdigit(formula[i])) 
-            {
-                multiplier += formula[i];
-                i++;
-            }
-                
-            if (!multiplier.empty())
-            {
-                int mult = stoi(multiplier);
-                for (auto& [atom, count] : currMap) 
-                {
-                    currMap[atom] = count * mult;
-                }
-            }
+            // Parse the multiplier number following ')'
+            int start = i;
+            while (i < n && isdigit(formula[i])) i++;
+            int multiplier = (i > start) ? stoi(formula.substr(start, i - start)) : 1;
 
-            for (auto& [atom, count] : currMap)
-            {
-                st.top()[atom] += count;
+            for (auto& [atom, cnt] : top) {
+                st.top()[atom] += cnt * multiplier;
             }
-        } 
-        else 
-        {
-            string currAtom = "";
-            currAtom += formula[i];
-            i++;
-            while (i < formula.length() && islower(formula[i])) 
-            {
-                currAtom += formula[i];
-                i++;
-            }
+        } else {   // uppercase letter — parse an atom name
+            int start = i;
+            i++;   // consume the uppercase letter
+            while (i < n && islower(formula[i])) i++;   // consume lowercase letters
+            string atomName = formula.substr(start, i - start);
 
-            string currCount;
-            while (i < formula.length() && isdigit(formula[i])) 
-            {
-                currCount += formula[i];
-                i++;
-            }
+            // Parse the count following this atom name
+            int numStart = i;
+            while (i < n && isdigit(formula[i])) i++;
+            int count = (i > numStart) ? stoi(formula.substr(numStart, i - numStart)) : 1;
 
-            int count = currCount.empty() ? 1 : stoi(currCount);
-            st.top()[currAtom] += count;
+            st.top()[atomName] += count;
         }
     }
-        
-    map<string, int> sortedMap(begin(st.top()), end(st.top()));
+
+    map<string, int> finalCounts = st.top();   // map auto-sorts alphabetically
 
     string result;
-    for (auto& [atom, count] : sortedMap) 
-    {
+    for (auto& [atom, cnt] : finalCounts) {
         result += atom;
-        if (count > 1) 
-        {
-            result += to_string(count);
+        if (cnt > 1) {
+            result += to_string(cnt);
         }
     }
+
     return result;
 }
 
-/// Longest Subsequence Repeated k Times
+/// Longest Subsequence Repeated K Times
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n + 26^7 * n) 
-bool isKSubsequence(const string &str, const string &pattern, int k) 
-{
+/// Time Complexity - O(n * m^L) where m = number of characters appearing at least k times (m <= 26), L = n / k (max length)
+/// Space Complexity - O(m^L * L) for the BFS queue
+bool isKSubsequence(const string &str, const string &pattern, int k) {
     int i = 0, j = 0, repeat = 0;
 
-    while (i < str.length() && repeat < k) 
-    {
-        if (str[i] == pattern[j]) 
-        {
+    while (i < str.length() && repeat < k) {
+        if (str[i] == pattern[j]) {
             j++;
-            if (j == pattern.length()) 
-            {
+            if (j == pattern.length()) {
                 repeat++;
                 j = 0;
             }
@@ -1184,26 +838,22 @@ bool isKSubsequence(const string &str, const string &pattern, int k)
         i++;
     }
 
-    
     return repeat == k;
 }
 
-string longestSubsequenceRepeatedK_BFS(string str, int k) 
-{
+string longestSubsequenceRepeatedK_BFS(string str, int k) {
     vector<int> freq(26, 0);
 
     // Count frequency of characters
-    for (char ch : str) 
-    {
+    for (char ch : str) {
         freq[ch - 'a']++;
     }
 
     // Valid characters (those appearing at least k times)
     vector<char> validChars;
-    for (int i = 25; i >= 0; i--) 
+    for (int i = 25; i >= 0; i--)
     {   // reverse for lexicographically larger result
-        if (freq[i] >= k) 
-        {
+        if (freq[i] >= k) {
             validChars.push_back(char(i + 'a'));
         }
     }
@@ -1213,355 +863,219 @@ string longestSubsequenceRepeatedK_BFS(string str, int k)
 
     string best = "";
 
-    while (!q.empty()) 
-    {
+    while (!q.empty()) {
         string curr = q.front();
         q.pop();
 
-        for (char c : validChars) 
-        {
+        for (char c : validChars) {
             string next = curr + c;
 
-            if (isKSubsequence(str, next, k)) 
-            {
+            if (isKSubsequence(str, next, k)) {
                 // Update best answer
-                if (next.length() > best.length() || (next.length() == best.length() && next > best)) 
-                {
+                if (next.length() > best.length() || (next.length() == best.length() && next > best)) {
                     best = next;
                 }
 
                 // Limit length to avoid explosion
-                if (next.length() < 8) 
-                {
+                if ((int)next.length() < (int)str.length() / k) {
                     q.push(next);
                 }
             }
-        }    
+        }
     }
 
     return best;
 }
 
-/// Evaluate PostFix Expression
-/// Evaluate the value of an arithmetic expression in Reverse Polish Notation
+/// Evaluate Postfix Expression (Reverse Polish Notation)
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int evaluatePostfix(string str)
-{
+/// Space Complexity - O(n)
+int evaluatePostfix(string str) {
     stack<int> s;
     int n = str.size();
     int res = 0;
-    for(int i=0; i<n; i++)
-    {
-        if(str[i] == '+' || str[i] == '-' || str[i] == '*' || str[i] == '/')
-        {
+    for (int i = 0; i < n; i++) {
+        if (str[i] == '+' || str[i] == '-' || str[i] == '*' || str[i] == '/') {
             int A = s.top();
             s.pop();
             int B = s.top();
             s.pop();
-            switch(str[i])
-            {
-                case '+' : res = B + A;
-                    	   break;
-                case '-' : res = B - A;
-                    	   break;
-                case '*' : res = B * A;
-                    	   break;
-                case '/' : res = B / A;
-                    	   break;
+            switch (str[i]) {
+                case '+':
+                    res = B + A;
+                    break;
+                case '-':
+                    res = B - A;
+                    break;
+                case '*':
+                    res = B * A;
+                    break;
+                case '/':
+                    res = B / A;
+                    break;
             }
             s.push(res);
-        }
-        else
-        {
+        } else {
             s.push(str[i] - '0');
         }
     }
     return s.top();
 }
 
-/// Evaluate PreFix Expression
+/// Evaluate Prefix Expression
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int evaluatePrefix(string str)
-{
+/// Space Complexity - O(n)
+int evaluatePrefix(string str) {
     reverse(str.begin(), str.end());
     stack<int> s;
     int n = str.size();
     int res = 0;
-    for(int i=0; i<n; i++)
-    {
-        if(str[i] == '+' || str[i] == '-' || str[i] == '*' || str[i] == '/')
-        {
+    for (int i = 0; i < n; i++) {
+        if (str[i] == '+' || str[i] == '-' || str[i] == '*' || str[i] == '/') {
             int A = s.top();
             s.pop();
             int B = s.top();
             s.pop();
-            switch(str[i])
-            {
-                case '+' : res = A + B;
-                    	   break;
-                case '-' : res = A - B;
-                    	   break;
-                case '*' : res = A * B;
-                    	   break;
-                case '/' : res = A / B;
-                    	   break;
+            switch (str[i]) {
+                case '+':
+                    res = A + B;
+                    break;
+                case '-':
+                    res = A - B;
+                    break;
+                case '*':
+                    res = A * B;
+                    break;
+                case '/':
+                    res = A / B;
+                    break;
             }
             s.push(res);
-        }
-        else
-        {
+        } else {
             s.push(str[i] - '0');
         }
     }
     return s.top();
 }
 
-/// Find median in a stream
+/// Find Median In A Stream
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(nlogn)
+/// Time Complexity - O(logn) per insert and O(1) per median, so O(nlogn) for n inserts
+/// Space Complexity - O(n)
+class MedianFinder {
+    priority_queue<int> lo;                                       // max-heap: smaller half
+    priority_queue<int, vector<int>, greater<int>> hi;            // min-heap: larger half
 
-priority_queue<int> pq_max;
-priority_queue<int, vector<int>, greater<int>> pq_min;
-void insertHeap(int &x)
-{
-    if(pq_max.size() == pq_min.size())
-    {
-        if(pq_max.size() == 0)
-        {
-            pq_max.push(x);
-        }
-        else if(pq_max.top() > x)
-        {
-            pq_max.push(x);
-        }
-        else
-        {
-            pq_min.push(x);
-        }
-    }
-    else if(pq_max.size() > pq_min.size())
-    {
-        if(x >= pq_max.top())
-        {
-            pq_min.push(x);
-        }
-        else
-        {
-            pq_min.push(pq_max.top());
-            pq_max.pop();
-            pq_max.push(x);
-        }
-    }
-    else if(pq_max.size() < pq_min.size())
-    {
-        if(x <= pq_min.top())
-        {
-            pq_max.push(x);
-        }
-        else
-        {
-            pq_max.push(pq_min.top());
-            pq_min.pop();
-            pq_min.push(x);
-        }
-    }
-}
+public:
+    void addNum(int num) {
+        // 1. put the number in the correct half
+        if (lo.empty() || num <= lo.top()) lo.push(num);
+        else hi.push(num);
 
-double getMedian()
-{
-    double temp_ans;
-    if(pq_max.size() == pq_min.size())
-    {
-        temp_ans = (pq_max.top() + pq_min.top()) / 2.0;
+        // 2. rebalance: lo is equal to hi in size, or bigger by exactly one
+        if (lo.size() > hi.size() + 1) {
+            hi.push(lo.top());
+            lo.pop();
+        } else if (hi.size() > lo.size()) {
+            lo.push(hi.top());
+            hi.pop();
+        }
     }
-    else if(pq_max.size() > pq_min.size())
-    {
-        temp_ans = pq_max.top();
+
+    double findMedian() {
+        if (lo.size() > hi.size()) return lo.top();                       // odd count
+        return ((double)lo.top() + hi.top()) / 2.0;                       // even count
     }
-    else if(pq_max.size() < pq_min.size())
-    {
-        temp_ans = pq_min.top();
-    }
-    return temp_ans;
-}
+};
 
 /// Sliding Window Median
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(nlogn)
-
-multiset<long long> st1;
-multiset<long long> st2;
-void Add_Number(long long ele)
-{
-    if(st1.size() == st2.size())
-    {
-        if(st1.size() == 0)
-        {
-            st1.insert(ele);
-        }
-        else
-        {
-            auto it = st1.end();
-            it--;
-            int val1 = *(it);
-            if(val1 >= ele) 
-            {
-                st1.insert(ele);
-            }
-            else
-            {
-                st2.insert(ele);
-            }
-        }
+/// Time Complexity - O(n * logk)
+/// Space Complexity - O(k)
+void rebalance(multiset<int>& lo, multiset<int>& hi) {
+    while (lo.size() > hi.size() + 1) {           // lo too big: move its largest to hi
+        auto it = prev(lo.end());
+        hi.insert(*it);
+        lo.erase(it);
     }
-    else if(st1.size() > st2.size())
-    {
-        auto it = st1.end();
-        it--;
-        int val1 = *(it);
-        if(ele >= val1)
-        {
-            st2.insert(ele);
-        }
-        else
-        {
-            st2.insert(val1);
-            st1.erase(st1.find(val1));
-            st1.insert(ele);
-        }
-    }
-    else
-    {
-        int val2 = *(st2.begin());
-        if(ele <= val2)
-        {
-            st1.insert(ele);
-        }
-        else
-        {
-            st1.insert(val2);
-            st2.erase(st2.find(val2));
-            st2.insert(ele);
-        }
+    while (hi.size() > lo.size()) {               // hi too big: move its smallest to lo
+        auto it = hi.begin();
+        lo.insert(*it);
+        hi.erase(it);
     }
 }
 
-void Remove_Number(long long ele)
-{
-    if(st1.find(ele) != st1.end())
-    {
-        st1.erase(st1.find(ele));
-    }
-    else
-    {
-        st2.erase(st2.find(ele));
-    }
+void addNum(multiset<int>& lo, multiset<int>& hi, int x) {
+    if (lo.empty() || x <= *lo.rbegin()) lo.insert(x);
+    else hi.insert(x);
+    rebalance(lo, hi);
 }
 
-double Get_Median()
-{
-    if(st1.size() == st2.size())
-    {
-        auto it = st1.end();
-        it--;
-        double val1 = *(it);
-        double val2 = *(st2.begin());
-        return (1.0 * (val1 + val2)) / 2.0;
-    }
-    else if(st1.size() > st2.size())
-    {
-        auto it = st1.end();
-        it--;
-        double val1 = *(it);
-        return val1;
-    }
-    else
-    {
-        double val2 = *(st2.begin());
-        return val2;
-    }
+void removeNum(multiset<int>& lo, multiset<int>& hi, int x) {
+    if (x <= *lo.rbegin()) lo.erase(lo.find(x));  // x is in the smaller half
+    else hi.erase(hi.find(x));                    // x is in the larger half
+    rebalance(lo, hi);
 }
 
-vector<double> medianSlidingWindow(vector<int>& arr, int k)
-{
+double getMedian(const multiset<int>& lo, const multiset<int>& hi, int k) {
+    if (k % 2) return *lo.rbegin();                                   // odd window
+    return ((double)*lo.rbegin() + *hi.begin()) / 2.0;                // even window
+}
+
+vector<double> medianSlidingWindow(vector<int>& nums, int k) {
+    multiset<int> lo, hi;
     vector<double> res;
 
-    for(int i=0; i<k; i++)
-    {
-        Add_Number(arr[i]);
-    }
-
-    res.push_back(Get_Median());
-    int j = 0;
-    for(int i=k; i<arr.size(); i++)
-    {
-        Remove_Number(arr[j]);
-        Add_Number(arr[i]);
-        j++;
-        res.push_back(Get_Median());
+    for (int i = 0; i < (int)nums.size(); i++) {
+        addNum(lo, hi, nums[i]);
+        if (i >= k) removeNum(lo, hi, nums[i - k]);        // element leaving the window
+        if (i >= k - 1) res.push_back(getMedian(lo, hi, k));
     }
     return res;
 }
 
 /// Remove K Digits To Make A Smaller Number Possible
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-string removeKdigits(string str, int k)
-{
-    int n = str.size();
-    stack<char> st;
-    for(int i=0; i<n; i++)
-    {
-        while(st.size() != 0 && st.top() > str[i] && k > 0)
-        {
-            st.pop();
+/// Space Complexity - O(n)
+string removeKdigits(string str, int k) {
+    string st;   // used as a stack
+    for (char ch : str) {
+        while (k > 0 && !st.empty() && st.back() > ch) {
+            st.pop_back();
             k--;
         }
-        st.push(str[i]);
+        st.push_back(ch);
     }
-    while(st.size() != 0 && k > 0)
-    {
-        st.pop();
+    while (k > 0 && !st.empty()) {
+        st.pop_back();
         k--;
     }
 
-    if(st.size() == 0)
-    {
-        return "0";
+    // Remove leading zeros
+    int start = 0;
+    while (start < st.size() && st[start] == '0') {
+        start++;
     }
-    string ans = "";
-    while(st.size() != 0)
-    {
-
-        ans = st.top() + ans;
-        st.pop();
-    }
-    return ans;
+    string ans = st.substr(start);
+    return ans.empty() ? "0" : ans;
 }
 
 /// Validate Stack Sequences
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-bool validateStackSequences(vector<int>& pushed, vector<int>& popped) 
-{
+/// Space Complexity - O(n)
+bool validateStackSequences(vector<int>& pushed, vector<int>& popped) {
     stack<int> st;
     int j = 0; // index for popped
 
-    for (int x : pushed) 
-    {
+    for (int x : pushed) {
         st.push(x);   // push element
 
         // pop while top matches popped[j]
-        while (!st.empty() && j < popped.size() && st.top() == popped[j]) 
-        {
+        while (!st.empty() && j < popped.size() && st.top() == popped[j]) {
             st.pop();
             j++;
         }
@@ -1571,102 +1085,74 @@ bool validateStackSequences(vector<int>& pushed, vector<int>& popped)
     return st.empty();
 }
 
-/// Find Smallest Number following a pattern (D & I)
+/// Smallest Number Following A Pattern (D & I)
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-string printMinNumberForPattern(string str)
-{
-    string ans = "";
-    stack<int> s;
-    int num = 1;
-    int n = str.size();
-    for(int i=0; i<n; i++)
-    {
-        if(str[i] == 'I')
-        {
-            s.push(num);
-            while(s.size() != 0)
-            {
-                char ch = (s.top() + '0');
-                ans = ans + ch;
-                s.pop();
+/// Space Complexity - O(n)
+string smallestNumber(string pattern) {
+    string res;
+    stack<int> st;
+    int n = pattern.size();
+
+    for (int i = 0; i <= n; i++) {
+        st.push(i + 1);                                   // digits 1..n+1, in order
+
+        if (i == n || pattern[i] == 'I') {                // 'I' or the end: flush the stack
+            while (!st.empty()) {
+                res += char('0' + st.top());
+                st.pop();
             }
-        
         }
-        else
-        {
-            s.push(num);
-        }
-       num++;
     }
-    s.push(num);
-    while(s.size() != 0)
-    {
-        char ch = (s.top() + '0');
-        ans = ans + ch;
-        s.pop();
-    }
-    return ans;
+    return res;
 }
 
 /// Design Front Middle Back Queue
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-class FrontMiddleBackQueue 
-{
+/// Time Complexity - O(1) for each operation
+/// Space Complexity - O(n)
+class FrontMiddleBackQueue {
+private:
     deque<int> left, right;
 
     // Balance the two halves
-    void balance() 
-    {
-        if (left.size() > right.size() + 1) 
-        {
+    void balance() {
+        if (left.size() > right.size() + 1) {
             right.push_front(left.back());
             left.pop_back();
-        } 
-        else if (left.size() < right.size()) 
-        {
+        } else if (left.size() < right.size()) {
             left.push_back(right.front());
             right.pop_front();
         }
     }
 
-    void pushFront(int val) 
-    {
+public:
+    void pushFront(int val) {
         left.push_front(val);
         balance();
     }
 
-    void pushMiddle(int val) 
-    {
-        if (left.size() > right.size()) 
-        {
+    void pushMiddle(int val) {
+        if (left.size() > right.size()) {
             right.push_front(left.back());
             left.pop_back();
         }
         left.push_back(val);
     }
 
-    void pushBack(int val) 
-    {
+    void pushBack(int val) {
         right.push_back(val);
         balance();
     }
 
-    int popFront() 
-    {
+    int popFront() {
         if (left.empty() && right.empty()) return -1;
 
         int val;
-        if (!left.empty()) 
-        {
+        if (!left.empty()) {
             val = left.front();
             left.pop_front();
-        } 
-        else 
-        {
+        } else {
             val = right.front();
             right.pop_front();
         }
@@ -1675,8 +1161,7 @@ class FrontMiddleBackQueue
         return val;
     }
 
-    int popMiddle() 
-    {
+    int popMiddle() {
         if (left.empty() && right.empty()) return -1;
 
         int val = left.back();
@@ -1686,18 +1171,14 @@ class FrontMiddleBackQueue
         return val;
     }
 
-    int popBack() 
-    {
+    int popBack() {
         if (left.empty() && right.empty()) return -1;
 
         int val;
-        if (!right.empty()) 
-        {
+        if (!right.empty()) {
             val = right.back();
             right.pop_back();
-        } 
-        else 
-        {
+        } else {
             val = left.back();
             left.pop_back();
         }
@@ -1707,20 +1188,18 @@ class FrontMiddleBackQueue
     }
 };
 
-/// Two Stack in One Array
+/// Two Stacks In One Array
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-class TwoStacks 
-{
-    private:
+/// Time Complexity - O(1) for each operation
+/// Space Complexity - O(n)
+class TwoStacks {
+private:
     vector<int> arr;
     int size;
     int top1, top2;
 
-    public:
-    TwoStacks(int n) 
-    {
+public:
+    TwoStacks(int n) {
         size = n;
         arr.resize(n);
         top1 = -1;
@@ -1728,10 +1207,8 @@ class TwoStacks
     }
 
     // Push into Stack 1
-    bool push1(int x) 
-    {
-        if (top1 + 1 == top2) 
-        {
+    bool push1(int x) {
+        if (top1 + 1 == top2) {
             cout << "Stack Overflow\n";
             return false;
         }
@@ -1740,10 +1217,8 @@ class TwoStacks
     }
 
     // Push into Stack 2
-    bool push2(int x) 
-    {
-        if (top1 + 1 == top2) 
-        {
+    bool push2(int x) {
+        if (top1 + 1 == top2) {
             cout << "Stack Overflow\n";
             return false;
         }
@@ -1752,10 +1227,8 @@ class TwoStacks
     }
 
     // Pop from Stack 1
-    int pop1() 
-    {
-        if (top1 == -1) 
-        {
+    int pop1() {
+        if (top1 == -1) {
             cout << "Stack 1 Underflow\n";
             return -1;
         }
@@ -1763,10 +1236,8 @@ class TwoStacks
     }
 
     // Pop from Stack 2
-    int pop2() 
-    {
-        if (top2 == size) 
-        {
+    int pop2() {
+        if (top2 == size) {
             cout << "Stack 2 Underflow\n";
             return -1;
         }
@@ -1774,356 +1245,198 @@ class TwoStacks
     }
 };
 
-/// N Stacks in an Array
+/// N Stacks In One Array
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(Q)
-class NStack 
-{
-    int stackCount;
-    int arraySize;
+/// Time Complexity - O(1) for each operation
+/// Space Complexity - O(size + N)
+/// N Stacks in One Array
+class NStacks {
+    int N;                      // number of stacks
+    int S;                      // size of the shared array
+    int freeTop;                // first slot of the free list, -1 if the array is full
+    vector<int> arr;            // shared array holding all values
+    vector<int> next;           // stack slot: index of the element below. free slot: next free index
+    vector<int> top;            // top[s] = index of the top of stack s, -1 if empty
 
-    vector<int> arr;     // stores actual elements
-    vector<int> top;     // stores top index of each stack
-    vector<int> next;    // next index (for stack linking + free list)
-    int freeTop;         // beginning index of free list
+public:
+    NStacks(int numStacks, int size) {
+        N = numStacks;
+        S = size;
+        arr.resize(S);
+        next.resize(S);
+        top.assign(N, -1);
 
-    public:
-    NStack(int stackCount, int arraySize) 
-    {
-        this->stackCount = stackCount;
-        this->arraySize = arraySize;
-
-        arr.resize(arraySize);
-        top.resize(stackCount);
-        next.resize(arraySize);
-
-        // Initialize all stacks as empty
-        for (int i = 0; i < stackCount; i++)
-        {
-            top[i] = -1;
-        }
-
-        // Initialize free list
-        for (int i = 0; i < arraySize - 1; i++)
-        {
+        // Initially, link ALL slots together as one big free list
+        for (int i = 0; i < S - 1; i++) {
             next[i] = i + 1;
         }
-
-        next[arraySize - 1] = -1;
+        next[S - 1] = -1;
         freeTop = 0;
     }
 
-    bool push(int value, int stackNumber) 
-    {
-        if (freeTop == -1) {
-            cout << "Stack Overflow\n";
-            return false;
-        }
-
-        int index = freeTop;          // get free index
-        freeTop = next[index];        // update freeTop
-
-        arr[index] = value;           // insert element
-        next[index] = top[stackNumber]; 
-        top[stackNumber] = index;     // update top
-
-        return true;
-    }
-
-    int pop(int stackNumber) 
-    {
-        if (top[stackNumber] == -1) 
-        {
-            cout << "Stack Underflow\n";
-            return -1;
-        }
-
-        int index = top[stackNumber];
-        top[stackNumber] = next[index];
-
-        next[index] = freeTop;        // add index back to free list
-        freeTop = index;
-
-        return arr[index];
-    }
-};
-
-/// K Queue in One Array
-
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-class KQueue 
-{
-    int queueCount;   // number of queues
-    int arraySize;    // total array capacity
-
-    vector<int> arr;      
-    vector<int> front;    
-    vector<int> rear;     
-    vector<int> next;     
-    int freeTop;          
-
-    public:
-    KQueue(int queueCount, int arraySize) 
-    {
-        this->queueCount = queueCount;
-        this->arraySize = arraySize;
-
-        arr.resize(arraySize);
-        front.assign(queueCount, -1);
-        rear.assign(queueCount, -1);
-        next.resize(arraySize);
-
-        // Initialize free list
-        for (int i = 0; i < arraySize - 1; i++)
-        {
-            next[i] = i + 1;
-        }
-
-        next[arraySize - 1] = -1;
-        freeTop = 0;
-    }
-
-    bool isFull() 
-    {
+    bool isFull() {
         return freeTop == -1;
     }
 
-    bool isEmpty(int qn) 
-    {
-        return front[qn] == -1;
+    bool isEmpty(int stackNum) {
+        return top[stackNum] == -1;
     }
 
-    void enqueue(int value, int qn) 
-    {
-        if (isFull()) {
-            cout << "Queue Overflow\n";
-            return;
-        }
+    // Push x onto stack stackNum. Returns false on overflow.
+    bool push(int x, int stackNum) {
+        if (isFull()) return false;
 
-        int index = freeTop;          // get free index
-        freeTop = next[index];        // move free pointer
+        int i = freeTop;                // take the first free slot
+        freeTop = next[i];
 
-        if (isEmpty(qn)) {
-            front[qn] = index;
-        } else {
-            next[rear[qn]] = index;
-        }
-
-        next[index] = -1;
-        rear[qn] = index;
-        arr[index] = value;
+        arr[i] = x;
+        next[i] = top[stackNum];        // link to the old top of this stack
+        top[stackNum] = i;              // new top
+        return true;
     }
 
-    int dequeue(int qn) {
-        if (isEmpty(qn)) {
-            cout << "Queue Underflow\n";
-            return -1;
-        }
+    // Pop from stack stackNum. Returns -1 on underflow.
+    int pop(int stackNum) {
+        if (isEmpty(stackNum)) return -1;
 
-        int index = front[qn];
-        front[qn] = next[index];
+        int i = top[stackNum];
+        top[stackNum] = next[i];        // stack now points to the slot below
 
-        if (front[qn] == -1)
-            rear[qn] = -1;
+        next[i] = freeTop;              // give the slot back to the free list
+        freeTop = i;
 
-        next[index] = freeTop;
-        freeTop = index;
+        return arr[i];
+    }
 
-        return arr[index];
+    // Top element of stack stackNum. Returns -1 if empty.
+    int peek(int stackNum) {
+        if (isEmpty(stackNum)) return -1;
+        return arr[top[stackNum]];
     }
 };
 
-/// Huffman Coding Using PreOrder Traversal
+/// K Queues In One Array
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(nlogn)
-struct Node {
-    char ch;
-    int freq;
-    Node *left, *right;
+/// Time Complexity - O(1) for each operation
+/// Space Complexity - O(size + K)
+/// K Queues in One Array
+class NQueues {
+    int N;                      // number of queues
+    int S;                      // size of the shared array
+    int freeTop;                // first slot of the free list, -1 if the array is full
+    vector<int> arr;            // shared array holding all values
+    vector<int> next;           // queue slot: index of the element behind it. free slot: next free index
+    vector<int> front;          // front[q] = index of the front of queue q, -1 if empty
+    vector<int> rear;           // rear[q]  = index of the rear of queue q, -1 if empty
 
-    Node(char c, int f) {
-        ch = c;
-        freq = f;
-        left = right = NULL;
-    }
-};
+public:
+    NQueues(int numQueues, int size) {
+        N = numQueues;
+        S = size;
+        arr.resize(S);
+        next.resize(S);
+        front.assign(N, -1);
+        rear.assign(N, -1);
 
-// Comparator for Min Heap
-struct compare {
-    bool operator()(Node* a, Node* b) 
-    {
-        return a->freq > b->freq;
-    }
-};
-
-// Generate Huffman Codes
-void generateCodes(Node* root, string code, unordered_map<char, string>& huffmanCode) 
-{
-    if (!root)
-        return;
-
-    // If leaf node
-    if (!root->left && !root->right) 
-    {
-        huffmanCode[root->ch] = code;
-    }
-
-    generateCodes(root->left, code + "0", huffmanCode);
-    generateCodes(root->right, code + "1", huffmanCode);
-}
-
-// Build Huffman Tree
-Node* buildTree(string text) 
-{
-
-    // Count frequency
-    unordered_map<char, int> freq;
-    for (char ch : text)
-        freq[ch]++;
-
-    // Min Heap
-    priority_queue<Node*, vector<Node*>, compare> pq;
-
-    // Create leaf nodes
-    for (auto pair : freq)
-        pq.push(new Node(pair.first, pair.second));
-
-    // Build tree
-    while (pq.size() != 1) 
-    {
-        Node* left = pq.top(); pq.pop();
-        Node* right = pq.top(); pq.pop();
-
-        Node* newNode = new Node('\0', left->freq + right->freq);
-        newNode->left = left;
-        newNode->right = right;
-
-        pq.push(newNode);
-    }
-
-    return pq.top();
-}
-
-// Encode data
-string encode(string text, unordered_map<char, string>& huffmanCode) 
-{
-    string encoded = "";
-    for (char ch : text)
-        encoded += huffmanCode[ch];
-
-    return encoded;
-}
-
-// Decode data
-string decode(string encoded, Node* root) 
-{
-    string decoded = "";
-    Node* curr = root;
-
-    for (char bit : encoded) 
-    {
-        if (bit == '0')
-            curr = curr->left;
-        else
-            curr = curr->right;
-
-        // If leaf node
-        if (!curr->left && !curr->right) 
-        {
-            decoded += curr->ch;
-            curr = root;
+        // Initially, link ALL slots together as one big free list
+        for (int i = 0; i < S - 1; i++) {
+            next[i] = i + 1;
         }
+        next[S - 1] = -1;
+        freeTop = 0;
     }
 
-    return decoded;
-}
+    bool isFull() {
+        return freeTop == -1;
+    }
 
-int main() 
-{
-    string text = "aabac";
+    bool isEmpty(int q) {
+        return front[q] == -1;
+    }
 
-    Node* root = buildTree(text);
+    // Add x at the back of queue q. Returns false on overflow.
+    bool enqueue(int x, int q) {
+        if (isFull()) return false;
 
-    unordered_map<char, string> huffmanCode;
-    generateCodes(root, "", huffmanCode);
+        int i = freeTop;                // take the first free slot
+        freeTop = next[i];
 
-    cout << "Huffman Codes:\n";
-    for (auto pair : huffmanCode)
-        cout << pair.first << " : " << pair.second << endl;
+        arr[i] = x;
+        next[i] = -1;                   // it is the last element of its queue
 
-    // Store data (Encoding)
-    string encoded = encode(text, huffmanCode);
-    cout << "\nEncoded Data: " << encoded << endl;
+        if (isEmpty(q)) front[q] = i;   // first element of this queue
+        else next[rear[q]] = i;         // link the old rear to the new slot
+        rear[q] = i;
+        return true;
+    }
 
-    // Retrieve data (Decoding)
-    string decoded = decode(encoded, root);
-    cout << "Decoded Data: " << decoded << endl;
+    // Remove from the front of queue q. Returns -1 on underflow.
+    int dequeue(int q) {
+        if (isEmpty(q)) return -1;
 
-    return 0;
-}
+        int i = front[q];
+        front[q] = next[i];             // front moves one step back in the line
+        if (front[q] == -1) rear[q] = -1;   // the queue became empty
 
+        next[i] = freeTop;              // give the slot back to the free list
+        freeTop = i;
 
-/// Convert Infix To Postfix
+        return arr[i];
+    }
 
-/// Space Complexity - O(n) 
+    // Front element of queue q. Returns -1 if empty.
+    int peek(int q) {
+        if (isEmpty(q)) return -1;
+        return arr[front[q]];
+    }
+};
+
+/// Infix To Postfix
+
 /// Time Complexity - O(n)
-int Get_Priority(char ch)
-{
-    if(ch == '^')                       /// Right to Left (same priority can stay together)
+/// Space Complexity - O(n)
+int Get_Priority(char ch) {
+    if (ch == '^')                       /// Right to Left (same priority can stay together)
     {
         return 3;
-    }
-    else if(ch == '*' || ch == '/')     /// Left to Right (same priority cannot stay together)
+    } else if (ch == '*' || ch == '/')     /// Left to Right (same priority cannot stay together)
     {
         return 2;
-    }
-    else if(ch == '+' || ch == '-')     /// Left to Right (same priority cannot stay together)
+    } else if (ch == '+' || ch == '-')     /// Left to Right (same priority cannot stay together)
     {
         return 1;
     }
     return -1;
 }
 
-string infixToPostfix(string str)
-{
+string infixToPostfix(string str) {
     int n = str.size();
     stack<char> st;
     string ans = "";
-    for(int i=0; i<n; i++)
-    {
-        if((str[i] >= 'A' && str[i] <= 'Z') || (str[i] >= 'a' && str[i] <= 'z'))
-        {
-            ans = ans + str[i];
-        }
-        else if(str[i] == '(')
-        {
+    for (int i = 0; i < n; i++) {
+        if (isalnum(str[i])) {
+            ans += str[i];
+        } else if (str[i] == '(') {
             st.push(str[i]);
-        }
-        else if(str[i] == ')')
-        {
-            while(st.top() != '(')
-            {
-                ans = ans + st.top();
+        } else if (str[i] == ')') {
+            while (st.size() != 0 && st.top() != '(') {
+                ans += st.top();
                 st.pop();
             }
-            st.pop();
-        }
-        else
-        {
-            while(st.size() != 0 && Get_Priority(str[i]) <= Get_Priority(st.top()))
-            {
-                ans = ans + st.top();
+            if (st.size() != 0) {
+                st.pop();
+            }
+        } else {
+            // '^' is right to left, so an equal priority '^' stays on the stack
+            while (st.size() != 0 && (Get_Priority(str[i]) < Get_Priority(st.top()) || (Get_Priority(str[i]) == Get_Priority(st.top()) && str[i] != '^'))) {
+                ans += st.top();
                 st.pop();
             }
             st.push(str[i]);
         }
     }
-    while(st.size() != 0)
-    {
-        ans = ans + st.top();
+    while (st.size() != 0) {
+        ans += st.top();
         st.pop();
     }
     return ans;
@@ -2131,107 +1444,84 @@ string infixToPostfix(string str)
 
 /// Infix To Prefix
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-string InfixToPrefix(string str)
-{
+/// Space Complexity - O(n)
+string InfixToPrefix(string str) {
     int n = str.size();
     reverse(str.begin(), str.end());
     stack<char> st;
     string ans = "";
-    for(int i=0; i<n; i++)
-    {
-        if((str[i] >= 'A' && str[i] <= 'Z') || (str[i] >= 'a' && str[i] <= 'z'))
-        {
-            ans = ans + str[i];
-        }
-        else if(str[i] == ')')
-        {
+    for (int i = 0; i < n; i++) {
+        if (isalnum(str[i])) {
+            ans += str[i];
+        } else if (str[i] == ')') {
             st.push(str[i]);
-        }
-        else if(str[i] == '(')
-        {
-            while(st.top() != ')')
-            {
-                ans = ans + st.top();
+        } else if (str[i] == '(') {
+            while (st.size() != 0 && st.top() != ')') {
+                ans += st.top();
                 st.pop();
             }
-            st.pop();
-        }
-        else
-        {
-            while(st.size() != 0 && Get_Priority(str[i]) <= Get_Priority(st.top()))
-            {
-                ans = ans + st.top();
+            if (st.size() != 0) {
+                st.pop();
+            }
+        } else {
+            // The string is reversed, so left to right operators stay on the stack on equal priority and '^' pops
+            while (st.size() != 0 && (Get_Priority(str[i]) < Get_Priority(st.top()) || (Get_Priority(str[i]) == Get_Priority(st.top()) && str[i] == '^'))) {
+                ans += st.top();
                 st.pop();
             }
             st.push(str[i]);
         }
     }
-    while(st.size() != 0)
-    {
-        ans = ans + st.top();
+    while (st.size() != 0) {
+        ans += st.top();
         st.pop();
     }
     reverse(ans.begin(), ans.end());
     return ans;
 }
 
-/// Basic Calculator 2
+/// Basic Calculator II
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int calculate(string str)
-{
+/// Space Complexity - O(n)
+int calculateII(string str) {
     int n = str.size();
     stack<int> st;
     int i = 0;
     int val = 0;
     char sign = '+';
 
-    while(i < n)
-    {
-        if(str[i] >= '0' && str[i] <= '9')
-        {
+    while (i < n) {
+        if (str[i] >= '0' && str[i] <= '9') {
             val = 0;
-            while(i < n && (str[i] >= '0' && str[i] <= '9'))
-            {
+            while (i < n && (str[i] >= '0' && str[i] <= '9')) {
                 val = (val * 10) + (str[i] - '0');
                 i++;
             }
             i--;
-            if(sign == '+')
-            {
+            if (sign == '+') {
                 st.push(val);
-            }
-            else if(sign == '-')
-            {
+            } else if (sign == '-') {
                 st.push(-1 * val);
-            }
-            else if(sign == '/')
-            {
+            } else if (sign == '/') {
                 int num = st.top();
                 st.pop();
                 int res = num / val;
                 st.push(res);
-            }
-            else
-            {
+            } else {
                 int num = st.top();
                 st.pop();
                 int res = num * val;
                 st.push(res);
             }
-        }
-        else if(str[i] != ' ')
-        {
+        } else if (str[i] != ' ') {
             sign = str[i];
         }
         i++;
     }
     int sum = 0;
-    while(st.size() != 0)
-    {
+    while (st.size() != 0) {
         sum = sum + st.top();
         st.pop();
     }
@@ -2240,46 +1530,34 @@ int calculate(string str)
 
 /// Basic Calculator
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int calculate(string str)
-{
-    stack<pair<int,int>> st;
+/// Space Complexity - O(n)
+int calculate(string str) {
+    stack<pair<int, int>> st;
     int n = str.size();
 
     int sign = 1;
     int res = 0;
 
     int i = 0;
-    while(i < n)
-    {
-        if(str[i] >= '0' && str[i] <= '9')
-        {
+    while (i < n) {
+        if (str[i] >= '0' && str[i] <= '9') {
             int val = 0;
-            while(i < n && (str[i] >= '0' && str[i] <= '9'))
-            {
+            while (i < n && (str[i] >= '0' && str[i] <= '9')) {
                 val = (val * 10) + (str[i] - '0');
                 i++;
             }
             res += (val * sign);
             i--;
-        }
-        else if(str[i] == '+')
-        {
+        } else if (str[i] == '+') {
             sign = 1;
-        }
-        else if(str[i] == '-')
-        {
+        } else if (str[i] == '-') {
             sign = -1;
-        }
-        else if(str[i] == '(')
-        {
+        } else if (str[i] == '(') {
             st.push({res, sign});
             sign = 1;
             res = 0;
-        }
-        else if(str[i] == ')')
-        {
+        } else if (str[i] == ')') {
             int value = st.top().first;
             sign = st.top().second;
             st.pop();
@@ -2290,107 +1568,135 @@ int calculate(string str)
     return res;
 }
 
-/// Using a Robot to Print the Lexicographically Smallest String
+/// Using A Robot To Print The Lexicographically Smallest String
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n * 26)   
-string robotWithString(string s) 
-{
+/// Time Complexity - O(26 * n)
+/// Space Complexity - O(n)
+string robotWithString(string s) {
     vector<int> freq(26, 0);
-    
+
     // Count frequency of each character
     for (char c : s)
         freq[c - 'a']++;
-    
+
     stack<char> st;
     string result = "";
-    
-    for (char c : s) 
-    {
+
+    for (char c : s) {
         // Push current character into stack
         st.push(c);
-        
+
         // Decrease frequency (since it's processed)
         freq[c - 'a']--;
-        
+
         // Find smallest remaining character
-        while (!st.empty()) 
-        {
+        while (!st.empty()) {
             char topChar = st.top();
-            
+
             bool smallerExists = false;
-            
-            for (int i = 0; i < (topChar - 'a'); i++) 
-            {
-                if (freq[i] > 0) 
-                {
+
+            for (int i = 0; i < (topChar - 'a'); i++) {
+                if (freq[i] > 0) {
                     smallerExists = true;
                     break;
                 }
             }
-            
-            if (smallerExists)
+
+            if (smallerExists) {
                 break;
-            
+            }
+
             // Safe to pop
             result += topChar;
             st.pop();
         }
     }
-    
+
     return result;
 }
 
+/// Avoid Flood In The City
 
-/// Avoid Flood in The City
+/// Time Complexity - O(nlogn)
+/// Space Complexity - O(n)
+vector<int> avoidFlood(const vector<int>& rains) {
+    int n = static_cast<int>(rains.size());
+    vector<int> ans(n, -1);          // rainy days stay -1
+    unordered_map<int, int> fullDay; // {lake -> day it was last filled}
+    set<int> dryDays;                // sorted indices of unused dry days
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-vector<int> avoidFlood(vector<int>& rains) 
-{
-    int n = rains.size();
-    vector<int> ans(n, -1);
-
-    unordered_map<int, int> lastRain;   // lake -> last day it rained
-    set<int> dryDays;                   // indices where rains[i] == 0
-
-    for (int i = 0; i < n; i++) 
-    {
-
-        // Rainy day
-        if (rains[i] > 0) 
-        {
+    for (int i = 0; i < n; ++i) {
+        if (rains[i] == 0) {
+            dryDays.insert(i);
+            ans[i] = 1; // placeholder in case this dry day stays unused
+        } else {
             int lake = rains[i];
+            auto prevIt = fullDay.find(lake);
 
-            // If lake already full → need a dry day
-            if (lastRain.count(lake)) 
-            {
-                // Find a dry day after last rain of this lake
-                auto it = dryDays.upper_bound(lastRain[lake]);
-
-                if (it == dryDays.end()) 
-                {
-                    // No dry day available → flood
-                    return {};
+            if (prevIt != fullDay.end()) {
+                // Find the earliest unused dry day strictly after prevIt->second
+                auto dryIt = dryDays.upper_bound(prevIt->second);
+                if (dryIt == dryDays.end()) {
+                    return {}; // no valid dry day available -> flood
                 }
 
-                // Use this dry day to dry the lake
-                ans[*it] = lake;
-                dryDays.erase(it);
+                ans[*dryIt] = lake;
+                dryDays.erase(dryIt); // iterator erase is amortized O(1)
             }
 
-            // Mark this lake as filled today
-            lastRain[lake] = i;
-            ans[i] = -1;
-        }
-
-        // Dry day
-        else 
-        {
-            dryDays.insert(i);
-            ans[i] = 1; // default value, may change later
+            fullDay[lake] = i;
         }
     }
 
     return ans;
+}
+
+/// Huffman Coding Using PreOrder Traversal
+
+/// Time Complexity - O(nlogn)
+/// Space Complexity - O(n)
+struct Node {
+    char ch;
+    int freq;
+    Node *left, *right;
+    Node(char c, int f, Node* l = NULL, Node* r = NULL)
+    : ch(c), freq(f), left(l), right(r) {}
+};
+
+struct Compare {
+    bool operator()(Node* a, Node* b) {
+        return a->freq > b->freq;   // min-heap based on frequency
+    }
+};
+
+Node* buildHuffmanTree(vector<pair<char, int>>& charFreqs) {
+    if (charFreqs.empty()) return NULL;
+
+    priority_queue<Node*, vector<Node*>, Compare> minHeap;
+
+    for (auto& [ch, freq] : charFreqs) {
+        minHeap.push(new Node(ch, freq));
+    }
+
+    while (minHeap.size() > 1) {
+        Node* left = minHeap.top(); minHeap.pop();
+        Node* right = minHeap.top(); minHeap.pop();
+
+        Node* merged = new Node('\0', left->freq + right->freq, left, right);
+        minHeap.push(merged);
+    }
+
+    return minHeap.top();   // the root
+}
+
+void assignCodes(Node* node, string code, unordered_map<char, string>& huffmanCodes) {
+    if (!node) return;
+
+    if (!node->left && !node->right) {
+        huffmanCodes[node->ch] = code.empty() ? "0" : code;   // handle edge case of single-character input
+        return;
+    }
+
+    assignCodes(node->left, code + "0", huffmanCodes);
+    assignCodes(node->right, code + "1", huffmanCodes);
 }
