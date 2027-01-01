@@ -836,3 +836,21 @@ int maxEqualRowsAfterFlips(vector<vector<int>>& matrix) {
 
     return maxRows;
 }
+
+/// Largest Combination With Bitwise AND Greater Than Zero
+
+/// Time Complexity - O(31 * n)
+/// Space Complexity - O(1)
+int largestCombination(vector<int>& arr) {
+    int ans = 0;
+    for (int i = 0; i < 31; i++) {
+        int count = 0;
+        for (auto ele : arr) {
+            if ((ele & (1 << i)) != 0) {
+                count++;
+            }
+        }
+        ans = max(ans, count);
+    }
+    return ans;
+}

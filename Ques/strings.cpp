@@ -1,27 +1,23 @@
 #include<bits/stdc++.h>
 using namespace std;
 
-/// Uncommon words of two sentences
+/// Uncommon Words Of Two Sentences
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-vector<string> uncommonFromSentences(string s1, string s2) 
-{
-    unordered_map<string,int> mp;
+/// Space Complexity - O(n)
+vector<string> uncommonFromSentences(string s1, string s2) {
+    unordered_map<string, int> mp;
 
     string temp = s1 + " " + s2;
     stringstream ss(temp);
-    while(getline(ss, temp, ' '))
-    {
+    while (getline(ss, temp, ' ')) {
         mp[temp]++;
     }
 
     vector<string> res;
     auto it = mp.begin();
-    while(it != mp.end())
-    {
-        if(it->second == 1)
-        {
+    while (it != mp.end()) {
+        if (it->second == 1) {
             res.push_back(it->first);
         }
         it++;
@@ -29,27 +25,21 @@ vector<string> uncommonFromSentences(string s1, string s2)
     return res;
 }
 
-/// Remove Sub-Folders from the File System
+/// Remove Sub-Folders From The File System
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n * maxLength + nlogn)
+/// Time Complexity - O(n * L * logn) where L = max folder length
+/// Space Complexity - O(n * L)
 unordered_set<string> st;
 
-bool Check_For_Sub_Folder(string& str)
-{
+bool Check_For_Sub_Folder(string& str) {
     string temp = "";
-    for(int i=0; i<str.size(); i++)
-    {
-        if(str[i] == '/')
-        {
-            if(st.find(temp) != st.end())
-            {
+    for (int i = 0; i < str.size(); i++) {
+        if (str[i] == '/') {
+            if (st.find(temp) != st.end()) {
                 return false;
             }
             temp += str[i];
-        }
-        else
-        {
+        } else {
             temp += str[i];
         }
     }
@@ -57,26 +47,23 @@ bool Check_For_Sub_Folder(string& str)
     return true;
 }
 
-vector<string> removeSubfolders(vector<string>& folder)
-{
+vector<string> removeSubfolders(vector<string>& folder) {
+    st.clear();
     sort(folder.begin(), folder.end());
-    vector<string>ans;
-    for(auto it : folder)
-    {
-        if(Check_For_Sub_Folder(it) == true)
-        {
+    vector<string> ans;
+    for (auto it : folder) {
+        if (Check_For_Sub_Folder(it) == true) {
             ans.push_back(it);
         }
     }
     return ans;
 }
 
-/// Check if One String Swap Can Make Strings Equal
+/// Check If One String Swap Can Make Strings Equal
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-bool areAlmostEqual(string s1, string s2)
-{
+/// Space Complexity - O(1)
+bool areAlmostEqual(const string& s1, const string& s2) {
     int len1 = s1.size();
     int len2 = s2.size();
     int count = 0;
@@ -84,37 +71,26 @@ bool areAlmostEqual(string s1, string s2)
     char ch1;
     char ch2;
 
-    if(len1 != len2)
-    {
+    if (len1 != len2) {
         return false;
     }
 
-    for(int i=0; i<len1; i++)
-    {
-        if(s1[i] != s2[i] && count == 0)
-        {
+    for (int i = 0; i < len1; i++) {
+        if (s1[i] != s2[i] && count == 0) {
             count++;
             ch1 = s1[i];
             ch2 = s2[i];
-        }
-        else if(s1[i] != s2[i] && count == 1)
-        {
-            if(s1[i] == ch2 && s2[i] == ch1)
-            {
+        } else if (s1[i] != s2[i] && count == 1) {
+            if (s1[i] == ch2 && s2[i] == ch1) {
                 count++;
-            }
-            else
-            {
+            } else {
                 return false;
             }
-        }
-        else if(s1[i] != s2[i] && count == 2)
-        {
+        } else if (s1[i] != s2[i] && count == 2) {
             return false;
         }
     }
-    if(count == 2 || count == 0)
-    {
+    if (count == 2 || count == 0) {
         return true;
     }
     return false;
@@ -122,89 +98,69 @@ bool areAlmostEqual(string s1, string s2)
 
 /// Count Binary Strings
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
-int countBinarySubstrings(string str)
-{
-    int prev = 0;
-    int cur = 1;
+/// Space Complexity - O(n)
+int countBinarySubstrings(string s) {
+    vector<int> runs;
+    int count = 1;
 
-    int res = 0;
-    int n = str.size();
-    for(int i=1; i<n; i++)
-    {
-        if(str[i] == str[i - 1])
-        {
-            cur++;
-        }
-        else
-        {
-            res += min(cur, prev);
-            prev = cur;
-            cur = 1;
+    for (int i = 1; i < (int)s.size(); i++) {
+        if (s[i] == s[i-1]) {
+            count++;
+        } else {
+            runs.push_back(count);
+            count = 1;
         }
     }
-    res += min(cur, prev);
-    return res;
+    runs.push_back(count);   // push the final run
+
+    int total = 0;
+    for (int i = 1; i < (int)runs.size(); i++) {
+        total += min(runs[i-1], runs[i]);
+    }
+    return total;
 }
 
-/// Count Occurrences of Anagrams
+/// Count Occurrences Of Anagrams
 
-/// Space Complexity - O(m) 
-/// Time Complexity - O(n * m)
-int search(string pat, string txt)
-{
-    unordered_map<char,int> mp;
-    unordered_map<char,int> out;
-    for(int i=0; i<pat.size(); i++)
-    {
-        mp[pat[i]]++;
+/// Time Complexity - O(n * 256)
+/// Space Complexity - O(1)
+int search(const string& pat, const string& txt) {
+    int m = pat.size();
+    int n = txt.size();
+    if (m == 0 || m > n) {
+        return 0;
     }
-    for(int i=0; i<pat.size(); i++)
-    {
-        out[txt[i]]++;
+
+    vector<int> need(256, 0);
+    vector<int> window(256, 0);
+    for (unsigned char c : pat) {
+        need[c]++;
     }
+
     int count = 0;
-    int k = 0;
-    for(int i=pat.size(); i<=txt.size(); i++)
-    {
-        auto it = mp.begin();
-        bool check = true;
-        while(it != mp.end())
-        {
-            if(out.find(it->first) == out.end() || out[it->first] != it->second)
-            {
-                check = false;
-                break;
-            }
-            it++;
+    for (int i = 0; i < n; i++) {
+        window[(unsigned char)txt[i]]++;
+        if (i >= m) {
+            window[(unsigned char)txt[i - m]]--;
         }
-        if(check == true)
-        {
+        if (i >= m - 1 && window == need) {
             count++;
         }
-        out[txt[k]]--;
-        k++;
-        out[txt[i]]++;
     }
     return count;
 }
 
-/// Maximum Length of a Concatenated String with Unique Characters
+/// Maximum Length Of A Concatenated String With Unique Characters
 
-/// Space Complexity - O(1) 
-/// Time Complexity - O(2^n)
-bool Check_If_Possible(string str)
-{
+/// Time Complexity - O(2^n * 26)
+/// Space Complexity - O(n)
+bool Check_If_Possible(string str) {
     vector<int> count_char(26, 0);
-    for(int i=0; i<str.size(); i++)
-    {
-        if(count_char[str[i] - 97] == 0)
-        {
+    for (int i = 0; i < str.size(); i++) {
+        if (count_char[str[i] - 97] == 0) {
             count_char[str[i] - 97]++;
-        }
-        else
-        {
+        } else {
             return false;
         }
     }
@@ -212,67 +168,53 @@ bool Check_If_Possible(string str)
 }
 
 int res = 0;
-void Get_Concatenated_String(vector<string>& arr, int idx, string str)
-{
+void Get_Concatenated_String(vector<string>& arr, int idx, string str) {
     int size = str.size();
     res = max(res, size);
 
-    for(int i=idx; i<arr.size(); i++)
-    {
-        if(Check_If_Possible(str + arr[i]) == true)
-        {
+    for (int i = idx; i < arr.size(); i++) {
+        if (Check_If_Possible(str + arr[i]) == true) {
             Get_Concatenated_String(arr, i + 1, str + arr[i]);
         }
     }
 }
 
-int maxLength(vector<string>& arr) 
-{
+int maxLength(vector<string>& arr) {
+    res = 0;
     Get_Concatenated_String(arr, 0, "");
     return res;
 }
 
 /// Count Of Substrings Containing Every Vowel And K Consonants II
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
-bool isVowel(char c) 
-{
+/// Space Complexity - O(1)
+bool isVowel(char c) {
     return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u';
 }
 
-long long atLeastK(string& word, int k) 
-{
+long long atLeastK(string& word, int k) {
     int n = word.size();
     long long ans = 0;
     int consonants = 0;
     int left = 0;
     unordered_map<char, int> vowel_map;
 
-    for (int right = 0; right < n; right++) 
-    {
-        if (isVowel(word[right])) 
-        {
+    for (int right = 0; right < n; right++) {
+        if (isVowel(word[right])) {
             vowel_map[word[right]]++;
-        } 
-        else 
-        {
+        } else {
             consonants++;
         }
 
-        while (vowel_map.size() == 5 && consonants >= k)
-        {
+        while (vowel_map.size() == 5 && consonants >= k) {
             ans += n - right;
-            if (isVowel(word[left])) 
-            {
+            if (isVowel(word[left])) {
                 vowel_map[word[left]]--;
-                if (vowel_map[word[left]] == 0) 
-                {
+                if (vowel_map[word[left]] == 0) {
                     vowel_map.erase(word[left]);
                 }
-            } 
-            else 
-            {
+            } else {
                 consonants--;
             }
             left++;
@@ -281,35 +223,27 @@ long long atLeastK(string& word, int k)
     return ans;
 }
 
-long long countOfSubstrings(string word, int k)
-{
+long long countOfSubstrings(string word, int k) {
     return atLeastK(word, k) - atLeastK(word, k + 1);
 }
 
 /// Longest Nice Substring
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n^2)
-string longestNiceSubstring(string str)
-{
-    if(str.size() < 2)
-    {
+/// Time Complexity - O(n * S) where S = distinct characters (at most 52)
+/// Space Complexity - O(n * S)
+string longestNiceSubstring(string str) {
+    if (str.size() < 2) {
         return "";
     }
     unordered_set<char> st(str.begin(), str.end());
 
-    for(int i=0; i<str.size(); i++)
-    {
-        if(st.find(toupper(str[i])) == st.end() || st.find(tolower(str[i])) == st.end())
-        {
+    for (int i = 0; i < str.size(); i++) {
+        if (st.find(toupper(str[i])) == st.end() || st.find(tolower(str[i])) == st.end()) {
             string s1 = longestNiceSubstring(str.substr(0, i));
             string s2 = longestNiceSubstring(str.substr(i + 1));
-            if(s1.size() >= s2.size())
-            {
+            if (s1.size() >= s2.size()) {
                 return s1;
-            }
-            else
-            {
+            } else {
                 return s2;
             }
         }
@@ -319,28 +253,22 @@ string longestNiceSubstring(string str)
 
 /// Unique Length-3 Palindromic Subsequences
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(mapLength * n)
-int countPalindromicSubsequence(string s)
-{
+/// Time Complexity - O(26 * n)
+/// Space Complexity - O(n)
+int countPalindromicSubsequence(string s) {
     unordered_map<char, vector<int>> mp;
-    for(int i=0; i<s.size(); i++)
-    {
+    for (int i = 0; i < s.size(); i++) {
         mp[s[i]].push_back(i);
     }
 
     int ans = 0;
-    for(auto it : mp)
-    {
-        char ch = it.first;
-        if(it.second.size() >= 2)
-        {
+    for (auto it : mp) {
+        if (it.second.size() >= 2) {
             int fi = it.second[0];
             int li = it.second[it.second.size() - 1];
             unordered_set<char> nst;
 
-            for(int i=fi+1; i<li; i++)
-            {
+            for (int i = fi+1; i < li; i++) {
                 nst.insert(s[i]);
             }
             ans += nst.size();
@@ -351,17 +279,14 @@ int countPalindromicSubsequence(string s)
 
 /// Longest String Chain
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(nlogn + n^2)
-bool compare_length(string& str1, string& str2)
-{
+/// Time Complexity - O(n * logn + n^2 * L) where L = word length
+/// Space Complexity - O(n)
+bool compare_length(string& str1, string& str2) {
     return (str1.size() < str2.size());
 }
 
-bool Compare_Strings(string& str2, string& str1)
-{
-    if(str2.size() + 1 != str1.size())
-    {
+bool Compare_Strings(string& str2, string& str1) {
+    if (str2.size() + 1 != str1.size()) {
         return false;
     }
     int i = 0;
@@ -370,38 +295,29 @@ bool Compare_Strings(string& str2, string& str1)
     int n = str1.size();
     int m = str2.size();
 
-    while(i < n && j < m)
-    {
-        if(str1[i] != str2[j])
-        {
+    while (i < n && j < m) {
+        if (str1[i] != str2[j]) {
             i++;
-        }
-        else
-        {
+        } else {
             i++;
             j++;
         }
     }
-    if((i == n && j == m) || (i == n - 1 && j == m))
-    {
+    if ((i == n && j == m) || (i == n - 1 && j == m)) {
         return true;
     }
     return false;
 }
 
-int longestStrChain(vector<string>& words)
-{
+int longestStrChain(vector<string>& words) {
     sort(words.begin(), words.end(), compare_length);
     int ans = 1;
     int n = words.size();
     vector<int> dp(n, 1);
 
-    for(int i=0; i<n; i++)
-    {
-        for(int j=0; j<i; j++)
-        {
-            if((Compare_Strings(words[j], words[i]) == true) && (dp[j] + 1 > dp[i]))
-            {
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < i; j++) {
+            if ((Compare_Strings(words[j], words[i]) == true) && (dp[j] + 1 > dp[i])) {
                 dp[i] = dp[j] + 1;
             }
         }
@@ -412,30 +328,23 @@ int longestStrChain(vector<string>& words)
 
 /// Swap For Longest Repeated Character Substring
 
-/// Space Complexity - O(n * 26) 
-/// Time Complexity - O(n * 26)
-int maxRepOpt1(string str)
-{
+/// Time Complexity - O(n)
+/// Space Complexity - O(n)
+int maxRepOpt1(string str) {
     vector<vector<int>> idx(26);
-    for(int i=0; i<str.size(); i++)
-    {
+    for (int i = 0; i < str.size(); i++) {
         idx[str[i] - 'a'].push_back(i);
     }
 
     int res = 0;
-    for(int ch=0; ch<26; ch++)
-    {
+    for (int ch = 0; ch < 26; ch++) {
         int curr = 1;
         int prev = 0;
         int max_len = 0;
-        for(int i=1; i<idx[ch].size(); i++)
-        {
-            if(idx[ch][i] == idx[ch][i - 1] + 1)
-            {
+        for (int i = 1; i < idx[ch].size(); i++) {
+            if (idx[ch][i] == idx[ch][i - 1] + 1) {
                 curr++;
-            }
-            else
-            {
+            } else {
                 prev = idx[ch][i] == idx[ch][i - 1] + 2 ? curr : 0;
                 curr = 1;
             }
@@ -446,17 +355,14 @@ int maxRepOpt1(string str)
     return res;
 }
 
-/// Minimum Deletions to Make String Balanced
+/// Minimum Deletions To Make String Balanced
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int minimumDeletions(string str)
-{
+/// Space Complexity - O(1)
+int minimumDeletions(string str) {
     int a_count = 0;
-    for(int i=0; i<str.size(); i++)
-    {
-        if(str[i] == 'a')
-        {
+    for (int i = 0; i < str.size(); i++) {
+        if (str[i] == 'a') {
             a_count++;
         }
     }
@@ -464,66 +370,65 @@ int minimumDeletions(string str)
     int b_count = 0;
     int ans = INT_MAX;
 
-    for(int i=0; i<str.size(); i++)
-    {
-        if(str[i] == 'a')
-        {
+    for (int i = 0; i < str.size(); i++) {
+        if (str[i] == 'a') {
             a_count--;
         }
         ans = min(ans, a_count + b_count);
-        if(str[i] == 'b')
-        {
+        if (str[i] == 'b') {
             b_count++;
         }
     }
     return ans;
 }
 
-/// Shortest Common Super Sequence
+/// Shortest Common Supersequence
 
-/// Space Complexity - O(n * m) 
 /// Time Complexity - O(n * m)
-string LongestCommonSubsequence(string s1, string s2)
-{
+/// Space Complexity - O(n * m)
+string LongestCommonSubsequence(const string& s1, const string& s2) {
     int m = s1.size();
     int n = s2.size();
-    string arr[m + 1][n + 1];
-    for (int i=0; i<=m; i++)
-    {
-        for (int j=0; j<=n; j++)
-        {
-            if(i == 0 || j == 0)
-            {
-                arr[i][j] = "";
-            }
-            if(s1[i - 1] == s2[j - 1])
-            {
-                arr[i][j] = arr[i - 1][j - 1] + s1[i - 1];
-            }
-            else
-            {
-                arr[i][j] = max(arr[i - 1][j], arr[i][j - 1]);
+    vector<vector<int>> dp(m + 1, vector<int>(n + 1, 0));
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            if (s1[i - 1] == s2[j - 1]) {
+                dp[i][j] = dp[i - 1][j - 1] + 1;
+            } else {
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);
             }
         }
     }
-    return arr[m][n];
+
+    string lcs = "";
+    int i = m;
+    int j = n;
+    while (i > 0 && j > 0) {
+        if (s1[i - 1] == s2[j - 1]) {
+            lcs += s1[i - 1];
+            i--;
+            j--;
+        } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+            i--;
+        } else {
+            j--;
+        }
+    }
+    reverse(lcs.begin(), lcs.end());
+    return lcs;
 }
 
-string shortestCommonSupersequence(string X, string Y, int m, int n)
-{
+string shortestCommonSupersequence(string X, string Y, int m, int n) {
     string LCS = LongestCommonSubsequence(X, Y);
     string res = "";
     int i = 0;
     int j = 0;
-    for(char ch : LCS)
-    {
-        while(X[i] != ch)
-        {
+    for (char ch : LCS) {
+        while (X[i] != ch) {
             res += X[i];
             i++;
         }
-        while(Y[j] != ch)
-        {
+        while (Y[j] != ch) {
             res += Y[j];
             j++;
         }
@@ -535,29 +440,21 @@ string shortestCommonSupersequence(string X, string Y, int m, int n)
     return res;
 }
 
-/// Longest Common Sub Sequence of 3 Sequences
+/// Longest Common Subsequence Of 3 Strings
 
-/// Space Complexity - O(n^3) 
-/// Time Complexity - O(n^3)
-int LCSof3(string A, string B, string C)
-{
+/// Time Complexity - O(m * n * o)
+/// Space Complexity - O(m * n * o)
+int LCSof3(string A, string B, string C) {
     int m = A.size();
     int n = B.size();
     int o = C.size();
-    int dp[m + 1][n + 1][o + 1];
-    memset(dp, 0, sizeof(dp));
-    for (int i=1; i<=m; i++)
-    {
-        for (int j=1; j<=n; j++)
-        {
-            for(int k=1; k<=o; k++)
-            {
-                if(A[i - 1] == B[j - 1] && B[j - 1] == C[k - 1])
-                {
+    vector<vector<vector<int>>> dp(m + 1, vector<vector<int>>(n + 1, vector<int>(o + 1, 0)));
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            for (int k = 1; k <= o; k++) {
+                if (A[i - 1] == B[j - 1] && B[j - 1] == C[k - 1]) {
                     dp[i][j][k] = 1 + dp[i - 1][j - 1][k - 1];
-                }
-                else
-                {
+                } else {
                     dp[i][j][k] = max(dp[i - 1][j][k], max(dp[i][j - 1][k], dp[i][j][k - 1]));
                 }
             }
@@ -566,25 +463,18 @@ int LCSof3(string A, string B, string C)
     return dp[m][n][o];
 }
 
-/// Longest Repeating Subsequence & No Over Lapping
+/// Longest Repeating Subsequence (Indices Must Not Overlap)
 
-/// Space Complexity - O(n^2) 
 /// Time Complexity - O(n^2)
-int Longest_Repeating_Subsequence(string str)
-{
+/// Space Complexity - O(n^2)
+int Longest_Repeating_Subsequence(string str) {
     int n = str.size();
-    int dp[n + 1][n + 1];
-    memset(dp, 0, sizeof(dp));
-    for (int i=1; i<=n; i++)
-    {
-        for (int j=1; j<=n; j++)
-        {
-            if(str[i - 1] == str[j - 1] && i != j)
-            {
+    vector<vector<int>> dp(n + 1, vector<int>(n + 1, 0));
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= n; j++) {
+            if (str[i - 1] == str[j - 1] && i != j) {
                 dp[i][j] = dp[i - 1][j - 1] + 1;
-            }
-            else
-            {
+            } else {
                 dp[i][j] = max(dp[i][j - 1], dp[i - 1][j]);
             }
         }
@@ -592,104 +482,99 @@ int Longest_Repeating_Subsequence(string str)
     return dp[n][n];
 }
 
-/// Extra Characters in a String 
+/// Extra Characters In A String
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n * n)
+/// Time Complexity - O(n^3) including the substring hashing
+/// Space Complexity - O(n + D) where D = dictionary size
 
 /// Memoization
-int Find_Substring(string str, unordered_set<string>& st, vector<int>& dp, int idx)
-{
-    int res = INT_MAX;
-    if(str.size() == idx)
-    {
-        return 0;
-    }
-    if(dp[idx] != -1)
-    {
-        return dp[idx];
-    }
-    string temp = "";
-    for(int i=idx; i<str.size(); i++)
-    {
-        temp += str[i];
-        int temp_res = Find_Substring(str, st, dp, i + 1);
-        if(st.find(temp) != st.end())
-        {
-            res = min(res, temp_res);
+unordered_set<string> dict;
+vector<int> memo;
 
-        }
-        else
-        {
-            res = min(res, (i - idx + 1) + temp_res);
+int solveExtraChars(string& s, int i) {
+    int n = s.size();
+
+    if (i == n) {
+        return 0;   // reached the end, no extra characters left to account for
+    }
+
+    if (memo[i] != -1) {
+        return memo[i];   // already solved this subproblem before, reuse it
+    }
+
+    // Option 1: treat s[i] as an extra character, move forward by 1
+    int best = 1 + solveExtraChars(s, i + 1);
+
+    // Option 2: try every possible dictionary word STARTING at i
+    for (int j = i + 1; j <= n; j++) {
+        string sub = s.substr(i, j - i);
+        if (dict.count(sub)) {
+            best = min(best, solveExtraChars(s, j));
         }
     }
-    return dp[idx] = res;
+
+    return memo[i] = best;
+}
+
+int minExtraCharMemo(string s, vector<string>& dictionary) {
+    dict = unordered_set<string>(dictionary.begin(), dictionary.end());
+    memo.assign(s.size(), -1);
+    return solveExtraChars(s, 0);
 }
 
 /// DP
-int minExtraChar(string str, vector<string>& dict) 
-{
-    vector<int> dp(str.size(), INT_MAX);
-    unordered_set<string> st(dict.begin(), dict.end());
+int minExtraChar(string s, vector<string>& dictionary) {
+    int n = s.size();
+    unordered_set<string> dict(dictionary.begin(), dictionary.end());
 
-    for(int i=0; i<str.size(); i++)
-    {
-        dp[i] = i > 0 ? dp[i - 1] + 1 : 1;
-        for(int j=i; j>=0; j--)
-        {
-            if(st.find(str.substr(j, i - j + 1)) != st.end())
-            {
-                int val = j > 0 ? dp[j - 1] : 0;
-                dp[i] = min(dp[i], val);
+    vector<int> dp(n + 1, 0);
+
+    for (int i = 1; i <= n; i++) {
+        dp[i] = dp[i-1] + 1;   // treat s[i-1] as an extra character
+
+        for (int j = 0; j < i; j++) {
+            string sub = s.substr(j, i - j);
+            if (dict.count(sub)) {
+                dp[i] = min(dp[i], dp[j]);
             }
         }
     }
-    return dp[str.size() - 1];
+
+    return dp[n];
 }
 
-/// Longest Repeating Sub-String & No Over Lapping
+/// Longest Repeating Sub-String (No Overlapping)
 
-/// Space Complexity - O(n^2) 
 /// Time Complexity - O(n^2)
+/// Space Complexity - O(n^2)
 
 /// Recursive Solution
-int findSuffix(int i, int j, string &s, vector<vector<int>> &memo) 
-{
-    if (j == s.length()) 
-    {
+int findSuffix(int i, int j, string &s, vector<vector<int>> &memo) {
+    if (j == s.length()) {
         return 0;
     }
 
-    if (memo[i][j] != -1) 
-    {
+    if (memo[i][j] != -1) {
         return memo[i][j];
     }
-        
-    if (s[i] == s[j]) 
-    {
+
+    if (s[i] == s[j]) {
         memo[i][j] = 1 + min(findSuffix(i + 1, j + 1, s, memo), j - i - 1);
-    }
-    else 
-    {
+    } else {
         memo[i][j] = 0;
     }
 
     return memo[i][j];
 }
 
-string longestSubstring(string s) 
-{
-
+string longestSubstringMemo(string s) {
     int n = s.length();
     vector<vector<int>> memo(n, vector<int>(n, -1));
 
     // find length of non-overlapping
     // substrings for all pairs (i,j)
-    for (int i = 0; i < n; i++) 
-    {
-        for (int j = i + 1; j < n; j++) 
-        {
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
             findSuffix(i, j, s, memo);
         }
     }
@@ -697,12 +582,9 @@ string longestSubstring(string s)
     string ans = "";
     int ansLen = 0;
 
-    for (int i = 0; i < n; i++) 
-    {
-        for (int j = i + 1; j < n; j++) 
-        {
-            if (memo[i][j] > ansLen) 
-            {
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            if (memo[i][j] > ansLen) {
                 ansLen = memo[i][j];
                 ans = s.substr(i, ansLen);
             }
@@ -713,117 +595,95 @@ string longestSubstring(string s)
 }
 
 /// DP Solution
-string longestSubstring(string str) 
-{
+string longestSubstringDp(string str) {
     int n = str.length();
     vector<vector<int>> dp(n + 1, vector<int>(n + 1, 0));
-    
+
     string ans = "";
     int ansLen = 0;
-    
-    for (int i=n-1; i>=0; i--) 
-    {
-        for (int j=n-1; j>i; j--) 
-        {
-            if (str[i] == str[j]) 
-            { 
+
+    for (int i = n-1; i >= 0; i--) {
+        for (int j = n-1; j > i; j--) {
+            if (str[i] == str[j]) {
                 dp[i][j] = 1 + min(dp[i + 1][j + 1], j - i - 1);
-                
-                if (dp[i][j] >= ansLen) 
-                {
+
+                if (dp[i][j] >= ansLen) {
                     ansLen = dp[i][j];
                     ans = str.substr(i, ansLen);
                 }
             }
         }
     }
-    
+
     return ansLen > 0 ? ans : "-1";
 }
 
 /// Longest Harmonious Subsequence
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int findLHS(vector<int>& arr)
-{
+/// Space Complexity - O(n)
+int findLHS(vector<int>& arr) {
     int n = arr.size();
     int maxx = 0;
-    unordered_map<int,int> mp;
-    for(int i=0; i<n; i++)
-    {
+    unordered_map<int, int> mp;
+    for (int i = 0; i < n; i++) {
         mp[arr[i]]++;
     }
 
-    for(auto it : mp)
-    {
+    for (auto it : mp) {
         int x = it.first;
-        if(mp.find(x + 1) != mp.end())
-        {
-            maxx = max(maxx , it.second + mp[x + 1]);
+        if (mp.find(x + 1) != mp.end()) {
+            maxx = max(maxx, it.second + mp[x + 1]);
         }
-        if(mp.find(x - 1) != mp.end())
-        {
-            maxx = max(maxx , it.second + mp[x - 1]);
+        if (mp.find(x - 1) != mp.end()) {
+            maxx = max(maxx, it.second + mp[x - 1]);
         }
     }
     return maxx;
 }
 
-/// Number of Times string-2 appear as subsequence/substring in string-1
+/// Count Times String 2 Appears As Subsequence In String 1
 
-/// Space Complexity - O(n * m) 
-/// Time Complexity - O(n * m) 
-int countWays(string str1, string str2)
-{
-    int dp[str1.size() + 1][str2.size() + 1];
-    for(int i=0; i<=str1.size(); i++)
-    {
-        for(int j=0; j<=str2.size(); j++)
-        {
-            if(j == 0)
-            {
+/// Time Complexity - O(n * m)
+/// Space Complexity - O(n * m)
+int countWays(const string& str1, const string& str2) {
+    const int MOD = 1000000007;
+    int n = str1.size();
+    int m = str2.size();
+    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));
+    for (int i = 0; i <= n; i++) {
+        for (int j = 0; j <= m; j++) {
+            if (j == 0) {
                 dp[i][j] = 1;
-            }
-            else if(i == 0)
-            {
+            } else if (i == 0) {
                 dp[i][j] = 0;
-            }
-            else if(str1[i - 1] == str2[j - 1])
-            {
-                dp[i][j] = dp[i - 1][j - 1] + dp[i - 1][j];
-            }
-            else
-            {
+            } else if (str1[i - 1] == str2[j - 1]) {
+                dp[i][j] = (dp[i - 1][j - 1] + dp[i - 1][j]) % MOD;
+            } else {
                 dp[i][j] = dp[i - 1][j];
             }
         }
     }
-    return dp[str1.size()][str2.size()];
+    return dp[n][m];
 }
 
-/// Count of Substrings with at-most K Distinct Characters
+/// Count Of Substrings With At Most K Distinct Characters
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int Count_Substring_At_Most_K(string str, int k)
-{
+/// Space Complexity - O(1)
+int Count_Substring_At_Most_K(string str, int k) {
     vector<int> count_char(26, 0);
     int res = 0;
     int i = 0;
     int j = 0;
-    while(i < str.size())
-    {
-        if(count_char[str[i] - 97] == 0)
-        {
+    while (i < str.size()) {
+        if (count_char[str[i] - 97] == 0) {
             k--;
         }
         count_char[str[i] - 97]++;
-        while(k < 0)
-        {
+        while (k < 0) {
             count_char[str[j] - 97]--;
-            if(count_char[str[j] - 97] == 0)
-            {
+            if (count_char[str[j] - 97] == 0) {
                 k++;
             }
             j++;
@@ -834,79 +694,63 @@ int Count_Substring_At_Most_K(string str, int k)
     return res;
 }
 
-/// Count number of substrings with distinct k characters
+/// Count Of Substrings With Exactly K Distinct Characters
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int substrCount(string str, int k)
-{
+/// Space Complexity - O(1)
+int substrCount(string str, int k) {
     int first = Count_Substring_At_Most_K(str, k);
     int second = Count_Substring_At_Most_K(str, k - 1);
     return (first - second);
 }
 
-/// Longest Substring Of All Vowels in Order
+/// Longest Substring Of All Vowels In Order
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int longestBeautifulSubstring(string str)
-{
+/// Space Complexity - O(1)
+int longestBeautifulSubstring(string str) {
     int n = str.size();
     int count = 1;
     int len = 1;
     int max_len = 0;
-    for (int i=1; i<n; i++)
-    {
-        if(str[i - 1] == str[i])
-        {
+    for (int i = 1; i < n; i++) {
+        if (str[i - 1] == str[i]) {
             len++;
-        }
-        else if(str[i - 1] < str[i])
-        {
+        } else if (str[i - 1] < str[i]) {
             len++;
             count++;
-        }
-        else
-        {
+        } else {
             count = 1;
             len = 1;
         }
-        if(count == 5)
-        {
+        if (count == 5) {
             max_len = max(max_len, len);
         }
     }
     return max_len;
 }
 
-/// Count Vowel Substrings of a String
+/// Count Vowel Substrings Of A String
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int Count_Vowels_At_Most_Times(string str, int k)
-{
+/// Space Complexity - O(1)
+int Count_Vowels_At_Most_Times(string str, int k) {
     unordered_set<char> vowel = {'a', 'e', 'i', 'o', 'u'};
     unordered_map<char, int> mp;
 
     int count = 0;
     int i = 0;
 
-    for(int j=0; j<str.size(); j++)
-    {
-        if(vowel.find(str[j]) == vowel.end())
-        {
+    for (int j = 0; j < str.size(); j++) {
+        if (vowel.find(str[j]) == vowel.end()) {
             mp.clear();
             i = j + 1;
             continue;
-        }
-        else
-        {
+        } else {
             mp[str[j]]++;
-            while(i <= j && mp.size() > k)
-            {
+            while (i <= j && mp.size() > k) {
                 mp[str[i]]--;
-                if(mp[str[i]] == 0)
-                {
+                if (mp[str[i]] == 0) {
                     mp.erase(str[i]);
                 }
                 i++;
@@ -917,30 +761,24 @@ int Count_Vowels_At_Most_Times(string str, int k)
     return count;
 }
 
-int countVowelSubstrings(string word)
-{
+int countVowelSubstrings(string word) {
     return (Count_Vowels_At_Most_Times(word, 5) - Count_Vowels_At_Most_Times(word, 4));
 }
 
-/// Length Of Longest Substring With Unique Characters (without repeating characters)
+/// Longest Substring Without Repeating Characters
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int longestUniqueSubsttr(string str)
-{
-    unordered_map<char,int> mp;
+/// Space Complexity - O(min(n, 256))
+int longestUniqueSubsttr(string str) {
+    unordered_map<char, int> mp;
     int length = 0;
     int n = str.size();
     int start = 0;
     int end = 0;
-    while(end < n)
-    {
-        if(mp.find(str[end]) == mp.end())
-        {
+    while (end < n) {
+        if (mp.find(str[end]) == mp.end()) {
             mp[str[end]] = end;
-        }
-        else
-        {
+        } else {
             start = max(start, mp[str[end]] + 1);
             mp[str[end]] = end;
         }
@@ -952,22 +790,19 @@ int longestUniqueSubsttr(string str)
 
 /// Longest Repeating Character Replacement
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int characterReplacement(string str, int k)
-{
+/// Space Complexity - O(26)
+int characterReplacement(string str, int k) {
     int res = 0;
     int n = str.size();
     unordered_map<char, int> mp;
 
     int max_freq = 0;
     int j = 0;
-    for(int i=0; i<n; i++)
-    {
+    for (int i = 0; i < n; i++) {
         mp[str[i]]++;
         max_freq = max(max_freq, mp[str[i]]);
-        while((i - j + 1) - max_freq > k)
-        {
+        while ((i - j + 1) - max_freq > k) {
             mp[str[j]]--;
             j++;
         }
@@ -976,107 +811,84 @@ int characterReplacement(string str, int k)
     return res;
 }
 
-/// Smallest window in a string containing all the characters of another string
+/// Smallest Window In A String Containing All Characters Of Another String
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-string minWindow(string A, string B)
-{
-    int s_idx = 0;
-    int len = A.size();
-    bool check = false;
-
-    unordered_map<char,int> mp;
-    for(int i=0; i<B.size(); i++)
-    {
-        mp[B[i]]++;
+/// Time Complexity - O(n + m)
+/// Space Complexity - O(256)
+string minWindow(const string& s, const string& p) {
+    int n = s.size();
+    int m = p.size();
+    if (m == 0 || n < m) {
+        return ""; // use "-1" here if an older judge requires "-1"
     }
 
-    int match_count = 0;
-    int desire = B.size();
+    // Fixed 256-slot balance table covers lowercase, uppercase, and ASCII symbols
+    int need[256] = {0};
+    for (int i = 0; i < m; i++) {
+        unsigned char ch = p[i];
+        need[ch]++;
+    }
 
-    int i = 0;
-    int j = 0;
+    int missing = m;      // total required character instances not yet covered
+    int left = 0;
+    int bestLen = n + 1;  // sentinel larger than any valid window length
+    int bestStart = 0;
 
-    while(i < A.size())
-    {
-        if(mp.find(A[i]) != mp.end())
-        {
-            if(mp[A[i]] >= 1)
-            {
-                match_count++;
-            }
-            mp[A[i]]--;
+    for (int right = 0; right < n; right++) {
+        unsigned char inChar = s[right];
+        if (need[inChar] > 0) {
+            missing--;    // satisfied one needed character
         }
-        if(match_count == desire)
-        {
-            check = true;
-            while(match_count == desire)
-            {
-                if(i - j + 1 < len)
-                {
-                    len = i - j + 1;
-                    s_idx = j;
-                }
-                if(mp.find(A[j]) != mp.end())
-                {
-                    mp[A[j]]++;
-                    if(mp[A[j]] >= 1)
-                    {
-                        match_count--;
-                    }
-                }
-                j++;
+        need[inChar]--;
+
+        // Shrink as far as possible while every character of p stays covered
+        while (missing == 0) {
+            int curLen = right - left + 1;
+            if (curLen < bestLen) { // strict '<' keeps the earliest window on ties
+                bestLen = curLen;
+                bestStart = left;
             }
+
+            unsigned char outChar = s[left];
+            need[outChar]++;
+            if (need[outChar] > 0) {
+                missing++; // dropped a needed character, not a surplus one
+            }
+            left++;
         }
-        i++;
     }
-    if(check == true)
-    {
-        return A.substr(s_idx, len);
-    }
-    return "";
+
+    return bestLen > n ? "" : s.substr(bestStart, bestLen);
 }
 
-/// Smallest Distinct Window Contain All Unique Character of String Itself
+/// Smallest Distinct Window Containing All Unique Characters Of The String Itself
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-string findSubString(string arr)
-{
+/// Space Complexity - O(256)
+string findSubString(string arr) {
     string output;
     int ans = INT_MAX;
     int n = arr.size();
     int count = 0;
     unordered_set<char> s;
-    for(int i=0; i<n; i++)
-    {
+    for (int i = 0; i < n; i++) {
         s.insert(arr[i]);
     }
     int unique = s.size();
-    int* temp = new int[256];
-    for(int i=0; i<256; i++)
-    {
-        temp[i] = 0;
-    }
+    vector<int> temp(256, 0);
     int j = 0;
-    for(int i=0; i<n; i++)
-    {
-        temp[arr[i]]++;
-        if(temp[arr[i]] == 1)
-        {
+    for (int i = 0; i < n; i++) {
+        temp[(unsigned char)arr[i]]++;
+        if (temp[(unsigned char)arr[i]] == 1) {
             count++;
         }
-        if(count == unique)
-        {
-            while(temp[arr[j]] >= 2)
-            {
-                temp[arr[j]]--;
+        if (count == unique) {
+            while (temp[(unsigned char)arr[j]] >= 2) {
+                temp[(unsigned char)arr[j]]--;
                 j++;
             }
             int size = i - j + 1;
-            if(ans > size)
-            {
+            if (ans > size) {
                 ans = size;
                 output = arr.substr(j, size);
             }
@@ -1087,109 +899,72 @@ string findSubString(string arr)
 
 /// Verify Alien Dictionary
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n * maxLen)
-bool Compare_Words(string& str1, string& str2, string& order)
-{
+/// Space Complexity - O(1)
+bool Compare_Words(string& str1, string& str2, string& order) {
     int i = 0;
-    while(i < str1.size() && str1[i] == str2[i]) /// special case for prefix str1 = app and str2 = apple
-    {
+    // special case for prefix: str1 = app and str2 = apple
+    while (i < str1.size() && i < str2.size() && str1[i] == str2[i]) {
         i++;
     }
-    if(str1.size() == i)
-    {
+    if (str1.size() == i) {
         return true;
-    }
-    else if(str2.size() == i)
-    {
+    } else if (str2.size() == i) {
         return false;
     }
     return (order.find(str1[i]) < order.find(str2[i]));
 }
 
-bool isAlienSorted(vector<string>& words, string order)
-{
+bool isAlienSorted(vector<string>& words, string order) {
     int n = words.size();
-    for(int i=0; i<n-1; i++)
-    {
-        if(Compare_Words(words[i], words[i + 1], order) == false)
-        {
+    for (int i = 0; i < n-1; i++) {
+        if (Compare_Words(words[i], words[i + 1], order) == false) {
             return false;
         }
     }
     return true;
 }
 
-/// Delete Columns to Make Sorted II
+/// Delete Columns To Make Sorted II
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n * m)
-int minDeletionSize(vector<string>& strs) 
-{
-    int n = strs.size();
-    int m = strs[0].size();
-    
-    vector<bool> sorted(n - 1, false);
-    int deletions = 0;
-
-    for (int col = 0; col < m; col++) 
-    {
+/// Space Complexity - O(n)
+int minDeletionSize(vector<string>& strs) {
+    int n = strs.size(), m = strs[0].size(), deletions = 0;
+    vector<bool> decided(n - 1, false);              // decided[i] = true when strs[i] < strs[i + 1] is already settled by a kept column
+    for (int c = 0; c < m; c++) {
         bool bad = false;
-
-        for (int i = 0; i < n - 1; i++) 
-        {
-            if (!sorted[i] && strs[i][col] > strs[i + 1][col]) 
-            {
-                bad = true;
-                break;
-            }
+        for (int i = 0; i + 1 < n; i++) {
+            if (!decided[i] && strs[i][c] > strs[i + 1][c]) { bad = true; break; }   // this column breaks an undecided pair
         }
-
-        if (bad) 
-        {
-            deletions++;
-            continue;
-        }
-
-        for (int i = 0; i < n - 1; i++) 
-        {
-            if (!sorted[i] && strs[i][col] < strs[i + 1][col]) 
-            {
-                sorted[i] = true;
-            }
-        }
+        if (bad) { deletions++; continue; }          // delete this column
+        for (int i = 0; i + 1 < n; i++)
+            if (strs[i][c] < strs[i + 1][c]) decided[i] = true;   // this kept column settles the pair for good
     }
-
     return deletions;
 }
 
-/// Delete Columns to Make Sorted III
+/// Delete Columns To Make Sorted III
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n * m * n)
-int minDeletionSize(vector<string>& strs) 
-{
+/// Time Complexity - O(m^2 * n)
+/// Space Complexity - O(m)
+int minDeletionSizeIII(vector<string>& strs) {
     int n = strs.size();
     int m = strs[0].size();
 
     vector<int> dp(m, 1);  // LIS on columns
 
-    for (int i = 0; i < m; i++) 
-    {
-        for (int j = 0; j < i; j++) 
-        {
+    for (int i = 0; i < m; i++) {
+        for (int j = 0; j < i; j++) {
             bool valid = true;
-            for (int r = 0; r < n; r++) 
-            {
-                if (strs[r][j] > strs[r][i]) 
-                {
+            for (int r = 0; r < n; r++) {
+                if (strs[r][j] > strs[r][i]) {
                     valid = false;
                     break;
                 }
             }
 
-            if (valid) 
-            {
+            if (valid) {
                 dp[i] = max(dp[i], dp[j] + 1);
             }
         }
@@ -1199,37 +974,32 @@ int minDeletionSize(vector<string>& strs)
     return m - maxKept;
 }
 
-/// Vowels of All Substrings
+/// Vowels Of All Substrings
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-bool Check_Vowel(char ch)
-{
-    if(ch == 'a' || ch == 'i' || ch == 'e' || ch == 'o' || ch == 'u')
-    {
+/// Space Complexity - O(1)
+bool Check_Vowel(char ch) {
+    if (ch == 'a' || ch == 'i' || ch == 'e' || ch == 'o' || ch == 'u') {
         return true;
     }
     return false;
 }
 
-long long countVowels(string word)
-{
+long long countVowels(string word) {
     int n = word.size();
     long long ans = 0;
-    for(int i=0; i<n; i++)
-    {
-        if(Check_Vowel(word[i]) == true)
-        {
+    for (int i = 0; i < n; i++) {
+        if (Check_Vowel(word[i]) == true) {
             ans += 1ll * (n - i) * (i + 1);
         }
     }
     return ans;
 }
 
-/// Longest Binary Subsequence Less Than or Equal to K
+/// Longest Binary Subsequence Less Than Or Equal To K
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
+/// Space Complexity - O(1)
 int longestSubsequence(string str, int k)
 {
     int maxLen = 0;
@@ -1259,95 +1029,27 @@ int longestSubsequence(string str, int k)
     return maxLen;
 }
 
-/// Find the longest string
+/// Longest Palindrome By Concatenating Two Letter Words
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(nlogn)
-static bool compare_length(string& str1, string& str2)
-{
-    return (str1.size() < str2.size());
-}
-    
-bool Compare_Strings(string& str2, string& str1)
-{
-    if(str2.size() + 1 != str1.size())
-    {
-        return false;
-    }
-    int i = 0;
-    int j = 0;
-    
-    int n = str1.size();
-    int m = str2.size();
-    
-    while(i < n && j < m)
-    {
-        if(str1[i] != str2[j])
-        {
-            i++;
-        }
-        else
-        {
-            i++;
-            j++;
-        }
-    }
-    if((i == n && j == m) || (i == n - 1 && j == m))
-    {
-        return true;
-    }
-    return false;
-}
-    
-int longestStrChain(vector<string>& words)
-{
-    sort(words.begin(), words.end(), compare_length);
-    int ans = 1;
-    int n = words.size();
-    vector<int> dp(n, 1);
-    
-    for(int i=0; i<n; i++)
-    {
-        for(int j=0; j<i; j++)
-        {
-            if((Compare_Strings(words[j], words[i]) == true) && (dp[j] + 1 > dp[i]))
-            {
-                dp[i] = dp[j] + 1;
-            }
-        }
-        ans = max(ans, dp[i]);
-    }
-    return ans;
-}
-
-/// Longest Palindrome by Concatenating Two Letter Words
-
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int longestPalindrome(vector<string>& words)
-{
-    unordered_map<string,int> mp;
+/// Space Complexity - O(n)
+int longestPalindrome(vector<string>& words) {
+    unordered_map<string, int> mp;
     int res = 0;
 
-    for(auto str : words)
-    {
+    for (auto str : words) {
         string cur = str;
-        reverse(cur.begin(),cur.end());
-        if(mp[cur] >= 1)
-        {
+        reverse(cur.begin(), cur.end());
+        if (mp[cur] >= 1) {
             mp[cur]--;
             res += 4;
-        }
-        else
-        {
+        } else {
             mp[str]++;
         }
     }
 
-    for(auto it : mp)
-    {
-        if(it.second >= 1 && it.first[0] == it.first[1])
-        {
+    for (auto it : mp) {
+        if (it.second >= 1 && it.first[0] == it.first[1]) {
             res += 2;
             break;
         }
@@ -1357,32 +1059,24 @@ int longestPalindrome(vector<string>& words)
 
 /// Push Dominoes
 
-/// Space Complexity - O(1) 
-/// Time Complexity - O(n^2)
-string pushDominoes(string str)
-{
+/// Time Complexity - O(n)
+/// Space Complexity - O(n)
+string pushDominoes(string str) {
     str = 'L' + str + 'R';
     int n = str.size();
 
     int p_idx = 0;
 
-    for(int i=1; i<n; i++)
-    {
-        if(str[i] == 'L')
-        {
-            if(str[p_idx] == 'L')
-            {
-                for(int j=p_idx+1; j<i; j++)
-                {
+    for (int i = 1; i < n; i++) {
+        if (str[i] == 'L') {
+            if (str[p_idx] == 'L') {
+                for (int j = p_idx+1; j < i; j++) {
                     str[j] = 'L';
                 }
-            }
-            else if(str[p_idx] == 'R')
-            {
+            } else if (str[p_idx] == 'R') {
                 int left = p_idx + 1;
                 int right = i - 1;
-                while(left < right)
-                {
+                while (left < right) {
                     str[left] = 'R';
                     str[right] = 'L';
                     left++;
@@ -1390,13 +1084,9 @@ string pushDominoes(string str)
                 }
             }
             p_idx = i;
-        }
-        else if(str[i] == 'R')
-        {
-            if(str[p_idx] == 'R')
-            {
-                for(int j=p_idx+1; j<i; j++)
-                {
+        } else if (str[i] == 'R') {
+            if (str[p_idx] == 'R') {
+                for (int j = p_idx+1; j < i; j++) {
                     str[j] = 'R';
                 }
             }
@@ -1407,81 +1097,64 @@ string pushDominoes(string str)
     }
 
     string res = "";
-    for(int i=1; i<n-1; i++)
-    {
+    for (int i = 1; i < n-1; i++) {
         res += str[i];
     }
     return res;
 }
 
-/// Decoded String at Index
+/// Decoded String At Index
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-string decodeAtIndex(string str, int k)
-{
+/// Space Complexity - O(1)
+string decodeAtIndex(string str, int k) {
     long long int size = 0;
     int n = str.size();
 
-    for(int i=0; i<n; i++)
-    {
-        if(str[i] >= '0' && str[i] <= '9')
-        {
+    for (int i = 0; i < n; i++) {
+        if (str[i] >= '0' && str[i] <= '9') {
             size = size * (str[i] - '0');
-        }
-        else
-        {
+        } else {
             size++;
         }
     }
 
     string res = "";
-    for(int i=n-1; i>=0; i--)
-    {
+    for (int i = n-1; i >= 0; i--) {
         k = k % size;
-        if(k == 0 && (str[i] >= 'a' && str[i] <= 'z'))
-        {
+        if (k == 0 && (str[i] >= 'a' && str[i] <= 'z')) {
             res += str[i];
             return res;
         }
-        if(str[i] >= '0' && str[i] <= '9')
-        {
+        if (str[i] >= '0' && str[i] <= '9') {
             size = size / (str[i] - '0');
-        }
-        else
-        {
+        } else {
             size--;
         }
     }
     return res;
 }
 
-/// Transform One String to Another using Minimum Number of Given Operation
+/// Transform One String To Another Using Minimum Number Of Operations
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int transform(string A, string B)
-{
-    if(A.size() != B.size())
-    {
+/// Space Complexity - O(1)
+int transform(string A, string B) {
+    if (A.size() != B.size()) {
         return -1;
     }
 
     unordered_map<char, int> mp;
 
-    for(int i=0; i<A.size(); i++)
-    {
+    for (int i = 0; i < A.size(); i++) {
         mp[A[i]]++;
     }
-    for(int i=0; i<B.size(); i++)
-    {
+    for (int i = 0; i < B.size(); i++) {
         mp[B[i]]--;
     }
 
-    for(auto it : mp)
-    {
-        if(it.second != 0)
-        {
+    for (auto it : mp) {
+        if (it.second != 0) {
             return -1;
         }
     }
@@ -1489,10 +1162,8 @@ int transform(string A, string B)
     int i = A.size() - 1;
     int j = B.size() - 1;
     int res = 0;
-    while(i >= 0 && j >= 0)
-    {
-        while(i >= 0 && A[i] != B[j])
-        {
+    while (i >= 0 && j >= 0) {
+        while (i >= 0 && A[i] != B[j]) {
             res++;
             i--;
         }
@@ -1504,90 +1175,68 @@ int transform(string A, string B)
 
 /// Colorful Strings
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n^2)
-int possibleStrings(int n, int r, int b, int g)
-{
-    int sum = 0;
-    int fact[n + 1];
+/// Time Complexity - O(L^2) where L = n - (r + g + b)
+/// Space Complexity - O(n)
+int possibleStrings(int n, int r, int b, int g) {
+    long long sum = 0;
+    vector<long long> fact(n + 1);
     fact[0] = 1;
-    for(int i=1; i<=n; i++)
-    {
+    for (int i = 1; i <= n; i++) {
         fact[i] = fact[i - 1] * i;
     }
     int left = n - (r + g + b);
-    for(int i=0; i<=left; i++)
-    {
-        for(int j=0; j<=left-i; j++)
-        {
+    for (int i = 0; i <= left; i++) {
+        for (int j = 0; j <= left - i; j++) {
             int k = left - (i + j);
-            int temp = fact[i + r] * fact[j + b] * fact[k + g];
+            long long temp = fact[i + r] * fact[j + b] * fact[k + g];
             sum = sum + (fact[n] / temp);
         }
     }
     return sum;
 }
 
-/// String Concatenation Problem
+/// String Concatenation Problem 
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n^2)
-vector<int> Fin_Substring(string str, const vector<string>& word)
-{
+/// Time Complexity - O((n - W * w) * W * w) where W = number of words, w = word length
+/// Space Complexity - O(W * w)
+vector<int> Find_Substring(const string& str, const vector<string>& word) {
     int size_word = word[0].size();
     int word_count = word.size();
     int total_char = size_word * word_count;
 
     vector<int> res;
 
-    if(size_word * word_count > str.size())
-    {
+    if (total_char > str.size()) {
         return res;
     }
 
     unordered_map<string, int> mp;
-    for(int i=0; i<word_count; i++)
-    {
+    for (int i = 0; i < word_count; i++) {
         mp[word[i]]++;
     }
 
-    int len = str.size() - (size_word * word_count);
-    for(int i=0; i<=len; i++)
-    {
-        unordered_map<string, int> temp_mp(mp);
-
-        int j = i;
-        int count = word_count;
-
-        while(j + size_word <= str.size()) 
-        {
-            string temp_word = str.substr(j, size_word);
-            if(mp.find(temp_word) == mp.end())
-            {
+    int len = str.size() - total_char;
+    for (int i = 0; i <= len; i++) {
+        unordered_map<string, int> seen;
+        int k = 0;
+        for (; k < word_count; k++) {
+            string temp_word = str.substr(i + k * size_word, size_word);
+            auto it = mp.find(temp_word);
+            if (it == mp.end() || ++seen[temp_word] > it->second) {
                 break;
             }
-            else
-            {
-                temp_mp[temp_word]--;
-                if(temp_mp[temp_word] == 0)
-                {
-                    temp_mp.erase(temp_word);
-                }
-            }
-            j += size_word;
         }
-        if(temp_mp.size() == 0)
-        {
+        if (k == word_count) {
             res.push_back(i);
         }
     }
     return res;
 }
 
-/// Design a Food Rating System
+/// Design A Food Rating System
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(nlogn)
+/// Time Complexity - constructor O(n * logn), changeRating O(logn), highestRated O(1)
+/// Space Complexity - O(n)
 struct CompareValues
 {
     bool operator()(const pair<int, string>& obj1, const pair<int, string>& obj2) const
@@ -1602,16 +1251,21 @@ struct CompareValues
 
 class FoodRatings
 {
-    public:
+    private:
     unordered_map<string, set<pair<int, string>, CompareValues>> cuisineMap;
     unordered_map<string, pair<int, string>> foodMap;
 
+    public:
     FoodRatings(vector<string>& foods, vector<string>& cuisines, vector<int>& ratings)
     {
         for(int i=0; i<foods.size(); i++)
         {
-            cuisineMap[cuisines[i]].insert({ratings[i], foods[i]});
-            foodMap[foods[i]] = {ratings[i], cuisines[i]};
+            string food = foods[i];
+            string cuisine = cuisines[i];
+            int rating = ratings[i];
+
+            cuisineMap[cuisine].insert({rating, food});
+            foodMap[food] = {rating, cuisine};
         }
     }
 
@@ -1622,8 +1276,10 @@ class FoodRatings
 
         foodMap[food].first = newRating;
 
-        cuisineMap[cuisine].erase({currentRating, food});
-        cuisineMap[cuisine].insert({newRating, food});  
+        // Update the rating in the cuisineMap
+        auto& cuisineSet = cuisineMap[cuisine];
+         cuisineMap[cuisine].erase({currentRating, food});
+         cuisineMap[cuisine].insert({newRating, food});  
     }
 
     string highestRated(string cuisine)
@@ -1634,133 +1290,105 @@ class FoodRatings
 
 /// Word Subsets
 
-/// Space Complexity - O(26) 
-/// Time Complexity - O(W2Len * W2maxLen * 26 + W1Len * W1maxLen * 26)
-vector<int> giveMeFreq(string word)
-{
+/// Time Complexity - O(L1 + L2 + 26 * (n1 + n2)) where L = total characters of each word list
+/// Space Complexity - O(26)
+vector<int> giveMeFreq(const string& word) {
     vector<int> freq(26, 0);
-    for(int i=0; i<word.size(); i++)
-    {
+    for (int i = 0; i < word.size(); i++) {
         freq[word[i] - 'a']++;
     }
     return freq;
 }
 
-vector<string> wordSubsets(vector<string>& words1, vector<string>& words2)
-{
+vector<string> wordSubsets(vector<string>& words1, vector<string>& words2) {
     vector<string> ans;
     vector<int> max_Freq_w2(26, 0);
 
-    for(auto x : words2)
-    {
+    for (const auto& x : words2) {
         vector<int> freq = giveMeFreq(x);
-        for(int i=0; i<26; i++)
-        {
+        for (int i = 0; i < 26; i++) {
             max_Freq_w2[i] = max(freq[i], max_Freq_w2[i]);
         }
     }
 
-    for(auto x : words1)
-    {
+    for (const auto& x : words1) {
         vector<int> freq = giveMeFreq(x);
         bool flag = true;
-        for(int i=0; i<26; i++)
-        {
-            if(freq[i] < max_Freq_w2[i])
-            {
+        for (int i = 0; i < 26; i++) {
+            if (freq[i] < max_Freq_w2[i]) {
                 flag = false;
                 break;
             }
         }
-        if(flag == true)
-        {
+        if (flag == true) {
             ans.push_back(x);
         }
     }
     return ans;
 }
 
-/// Longest Substring with At Least K Repeating Characters
+/// Longest Substring With At Least K Repeating Characters
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n^2)
-int longestSubstringKRepeatingCharacter(string str, int k)
-{
-    unordered_map<char, int> mp;
-    if(str.size() == 0 || str.size() < k)
-    {
+/// Time Complexity - O(26 * n)
+/// Space Complexity - O(26) recursion stack
+int longestKRepeatingHelper(const string& s, int l, int r, int k) {
+    if (r - l < k) {
         return 0;
     }
-    if(k <= 1)
-    {
+    int cnt[26] = {0};
+    for (int i = l; i < r; i++) {
+        cnt[s[i] - 'a']++;
+    }
+
+    bool split = false;
+    int start = l;
+    int best = 0;
+    for (int i = l; i < r; i++) {
+        if (cnt[s[i] - 'a'] < k) {   // this character can never be part of the answer
+            split = true;
+            best = max(best, longestKRepeatingHelper(s, start, i, k));
+            start = i + 1;
+        }
+    }
+    if (!split) {
+        return r - l;
+    }
+    return max(best, longestKRepeatingHelper(s, start, r, k));
+}
+
+int longestSubstringKRepeatingCharacter(string str, int k) {
+    if (k <= 1) {
         return str.size();
     }
-    for(int i=0; i<str.size(); i++)
-    {
-        mp[str[i]]++;
-    }
-
-    int i = 0;
-    while(i < str.size() && mp[str[i]] >= k)
-    {
-        i++;
-    }
-
-    if(i >= str.size())
-    {
-        return i;
-    }
-
-    int len1 = longestSubstringKRepeatingCharacter(str.substr(0, i), k);
-    while(i < str.size() && mp[str[i]] < k)
-    {
-        i++;
-    }
-    int len2 = longestSubstringKRepeatingCharacter(str.substr(i), k);
-
-    return max(len1, len2);
+    return longestKRepeatingHelper(str, 0, str.size(), k);
 }
 
 /// Count Palindromic Sub-Strings
 
-/// Space Complexity - O(n^2) 
 /// Time Complexity - O(n^2)
-int count_palindromic_sub_strings(string str)
-{
+/// Space Complexity - O(n^2)
+int count_palindromic_sub_strings(string str) {
     int count = 0;
     int n = str.size();
-    int dp[n][n];
-    memset(dp, 0, sizeof dp);
+    vector<vector<int>> dp(n, vector<int>(n, 0));
     int k = n;
-    for(int g=0; g<n; g++)
-    {
+    for (int g = 0; g < n; g++) {
         int j = g;
-        for(int i=0; i<k; i++)
-        {
-            if(i == j)
-            {
+        for (int i = 0; i < k; i++) {
+            if (i == j) {
                 dp[i][j] = 1;
-            }
-            else if(j - i == 1)
-            {
-                if(str[i] == str[j])
-                {
+            } else if (j - i == 1) {
+                if (str[i] == str[j]) {
                     dp[i][j] = 1;
                 }
-            }
-            else
-            {
-                if(str[i] == str[j])
-                {
+            } else {
+                if (str[i] == str[j]) {
                     dp[i][j] = dp[i + 1][j - 1]; // mid part
-                }
-                else
-                {
+                } else {
                     dp[i][j] = 0;
                 }
             }
-            if(dp[i][j] == 1)
-            {
+            if (dp[i][j] == 1) {
                 count++;
             }
             j++;
@@ -1772,165 +1400,109 @@ int count_palindromic_sub_strings(string str)
 
 /// Count Palindromic Sub-Sequences
 
-/// Space Complexity - O(n^2) 
 /// Time Complexity - O(n^2)
-int count_palindromic_subsequence(string str)
-{
-    int count = 0;
-    int n = str.size();
-    int dp[n][n];
-    memset(dp, 0, sizeof dp);
-    int k = n;
-    for(int g=0; g<n; g++)
-    {
-        int j = g;
-        for(int i=0; i<k; i++)
-        {
-            if(i == j)
-            {
-                dp[i][j] = 1;
-            }
-            else if(j - i == 1)
-            {
-                if(str[i] == str[j])
-                {
-                    dp[i][j] = 3;
-                }
-                else
-                {
-                    dp[i][j] = 2;
-                }
-            }
-            else
-            {
-                if(str[i] != str[j])
-                {
-                    dp[i][j] = dp[i][j - 1] + dp[i + 1][j] - dp[i + 1][j - 1];
-                }         ///     prefix          suffix         mid part
-                else
-                {
-                    dp[i][j] = dp[i][j - 1] + dp[i + 1][j] + 1;
-                }       ///       prefix          suffix
-            }
-            count += dp[i][j];
-            j++;
-        }
-        k--;
+/// Space Complexity - O(n^2)
+long long countPS(string s) {
+    int n = s.size();
+    vector<vector<long long>> dp(n, vector<long long>(n, 0));
+
+    for (int i = 0; i < n; i++) {
+        dp[i][i] = 1;
     }
-    return count;
+
+    for (int gap = 1; gap < n; gap++) {
+        for (int i = 0, j = gap; j < n; i++, j++) {
+            if (s[i] == s[j]) {
+                dp[i][j] = dp[i+1][j] + dp[i][j-1] + 1;
+            } else {
+                dp[i][j] = dp[i+1][j] + dp[i][j-1] - dp[i+1][j-1];
+            }
+        }
+    }
+
+    return dp[0][n-1];
 }
 
 /// Count Distinct Palindromic Sub-Sequences
 
-/// Space Complexity - O(n^2) 
 /// Time Complexity - O(n^2)
-int count_palindromic_subsequence(string str)
-{
-    int count = 0;
-    vector<int> prev(str.size(), -1);
+/// Space Complexity - O(n^2)
+int count_palindromic_subsequence(string str) {
+    const long long MOD = 1000000007;
+    int n = str.size();
+    if (n == 0) {
+        return 0;
+    }
 
-    unordered_map<char,int> mp;
-
-    for(int i=0; i<str.size(); i++)
-    {
-        if(mp.find(str[i]) != mp.end())
-        {
+    vector<int> prev(n, -1);
+    unordered_map<char, int> mp;
+    for (int i = 0; i < n; i++) {
+        if (mp.find(str[i]) != mp.end()) {
             prev[i] = mp[str[i]];
         }
         mp[str[i]] = i;
     }
 
     mp.clear();
-    vector<int> nxt(str.size(), str.size());
-
-    for(int i=str.size()-1; i>=0; i--)
-    {
-        if(mp.find(str[i]) != mp.end())
-        {
+    vector<int> nxt(n, n);
+    for (int i = n - 1; i >= 0; i--) {
+        if (mp.find(str[i]) != mp.end()) {
             nxt[i] = mp[str[i]];
         }
         mp[str[i]] = i;
     }
 
-    vector<vector<int>> dp(str.size(), vector<int>(str.size(), 0));
-    int k = str.size();
+    vector<vector<long long>> dp(n, vector<long long>(n, 0));
 
-    for(int g=0; g<str.size(); g++)
-    {
-        int j = g;
-        for(int i=0; i<k; i++)
-        {
-            if(i == j)
-            {
+    for (int g = 0; g < n; g++) {
+        for (int i = 0, j = g; j < n; i++, j++) {
+            if (i == j) {
                 dp[i][j] = 1;
-            }
-            else if(j - i == 1)
-            {
+            } else if (j - i == 1) {
                 dp[i][j] = 2;
-            }
-            else
-            {
-                if(str[i] != str[j])
-                {
-                    dp[i][j] = dp[i][j - 1] + dp[i + 1][j] - dp[i + 1][j - 1];
-                }         ///     prefix          suffix         mid part
-                else
-                {
-                    int prev_idx = prev[j];
-                    int nxt_idx = nxt[i];
-                    if(prev_idx == nxt_idx)   /// 1 A in middle
-                    {
-                        dp[i][j] = 2 * dp[i + 1][j - 1] + 1;
-                    }
-                    else if(nxt_idx > prev_idx)  /// no A in middle
-                    {
-                        dp[i][j] = 2 * dp[i + 1][j - 1] + 2;
-                    }
-                    else /// More than 2 A in middle
-                    {
-                        dp[i][j] = 2 * dp[i + 1][j - 1] - dp[nxt_idx + 1][prev_idx - 1];
-                    }
+            } else if (str[i] != str[j]) {
+                // prefix + suffix - mid part
+                dp[i][j] = (dp[i][j - 1] + dp[i + 1][j] - dp[i + 1][j - 1] + MOD) % MOD;
+            } else {
+                int prev_idx = prev[j];
+                int nxt_idx = nxt[i];
+                if (prev_idx == nxt_idx) {          // exactly 1 same character in the middle
+                    dp[i][j] = (2 * dp[i + 1][j - 1] + 1) % MOD;
+                } else if (nxt_idx > prev_idx) {    // no same character in the middle
+                    dp[i][j] = (2 * dp[i + 1][j - 1] + 2) % MOD;
+                } else {                            // 2 or more same characters in the middle
+                    dp[i][j] = (2 * dp[i + 1][j - 1] - dp[nxt_idx + 1][prev_idx - 1] + MOD) % MOD;
                 }
             }
-            count += dp[i][j];
-            j++;
         }
-        k--;
     }
-    return count;
+    return dp[0][n - 1];
 }
 
-/// Longest Substring That can be Converted into Palindrome By Rearranging its Characters
+/// Longest Substring That Can Be Converted Into A Palindrome By Rearranging Its Characters
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n * 26) 
-int longestSubstringPalindrome(string str, int n)
-{
+/// Time Complexity - O(26 * n)
+/// Space Complexity - O(n)
+int longestSubstringPalindrome(string str, int n) {
     int res = 0;
     int mask = 0;
 
     unordered_map<int, int> index;
     index[mask] = -1;
 
-    for(int i=0; i<n; i++)
-    {
+    for (int i = 0; i < n; i++) {
         int temp = str[i] - 'a';
         mask = mask ^ (1 << temp);
 
-        if(index.find(mask) != index.end())
-        {
+        if (index.find(mask) != index.end()) {
             res = max(res, i - index[mask]);
-        }
-        else
-        {
+        } else {
             index[mask] = i;
         }
 
-        for(int j=0; j<26; j++)
-        {
+        for (int j = 0; j < 26; j++) {
             int temp_mask = mask ^ (1 << j);
-            if(index.find(temp_mask) != index.end())
-            {
+            if (index.find(temp_mask) != index.end()) {
                 res = max(res, i - index[temp_mask]);
             }
         }
@@ -1938,21 +1510,21 @@ int longestSubstringPalindrome(string str, int n)
     return res;
 }
 
-/// Longest Balanced SubString II
+/// Longest Balanced Substring II
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n ) 
-int longestBalancedSubstring(string s) 
-{
+/// Time Complexity - O(n)
+/// Space Complexity - O(n)
+int solveTwoChars(const string& s, char c1, char c2);
+int solveThreeChars(const string& s);
+
+int longestBalancedSubstring(string s) {
     int maxLen = 0;
     int n = s.length();
 
     // Case 1: Single character runs
-    for (int i = 0; i < n; ) 
-    {
+    for (int i = 0; i < n; ) {
         int j = i;
-        while (j < n && s[j] == s[i]) 
-        {
+        while (j < n && s[j] == s[i]) {
             j++;
         }
         maxLen = max(maxLen, j - i);
@@ -1970,34 +1542,28 @@ int longestBalancedSubstring(string s)
     return maxLen;
 }
 
-int solveTwoChars(const string &s, char c1, char c2) 
-{
+int solveTwoChars(const string &s, char c1, char c2) {
     int maxLen = 0;
     unordered_map<int, int> mp;
     mp[0] = -1;
 
     int diff = 0;
 
-    for (int i = 0; i < s.length(); i++) 
-    {
+    for (int i = 0; i < s.length(); i++) {
         char ch = s[i];
 
         if (ch == c1) diff++;
         else if (ch == c2) diff--;
-        else 
-        {
+        else {
             mp.clear();
             mp[0] = i;
             diff = 0;
             continue;
         }
 
-        if (mp.count(diff)) 
-        {
+        if (mp.count(diff)) {
             maxLen = max(maxLen, i - mp[diff]);
-        } 
-        else 
-        {
+        } else {
             mp[diff] = i;
         }
     }
@@ -2005,16 +1571,14 @@ int solveTwoChars(const string &s, char c1, char c2)
     return maxLen;
 }
 
-int solveThreeChars(const string &s) 
-{
+int solveThreeChars(const string &s) {
     int maxLen = 0;
     unordered_map<string, int> mp;
     mp["0,0"] = -1;
 
     vector<int> count(3, 0); // a, b, c
 
-    for (int i = 0; i < s.length(); i++) 
-    {
+    for (int i = 0; i < s.length(); i++) {
         count[s[i] - 'a']++;
 
         int diffB = count[1] - count[0];
@@ -2022,12 +1586,9 @@ int solveThreeChars(const string &s)
 
         string key = to_string(diffB) + "," + to_string(diffC);
 
-        if (mp.count(key)) 
-        {
+        if (mp.count(key)) {
             maxLen = max(maxLen, i - mp[key]);
-        } 
-        else 
-        {
+        } else {
             mp[key] = i;
         }
     }
@@ -2037,177 +1598,171 @@ int solveThreeChars(const string &s)
 
 /// Palindrome Pairs
 
-/// Space Complexity - O(n * L) 
-/// Time Complexity - O(n * L^2)
-bool Is_Palindrome(string str)
-{
-    int si = 0;
-    int ei = str.size() - 1;
-    while(si < ei)
-    {
-        if(str[si] != str[ei])
-        {
-            return false;
-        }
-        si++;
-        ei--;
+/// Time Complexity - O(n * L^2) where n = words, L = max word length
+/// Space Complexity - O(n * L)
+bool Is_Palindrome(const string& s, int l, int r) {  // is s[l .. r - 1] a palindrome
+    r--;
+    while (l < r) {
+        if (s[l] != s[r]) return false;
+        l++; r--;
     }
     return true;
 }
 
-vector<vector<int>> palindromePairs(vector<string>& arr)
-{
-    vector<vector<int>> output;
+vector<vector<int>> palindromePairs(vector<string>& words) {
+    unordered_map<string,int> index;                 // word -> its index
+    for (int i = 0; i < (int)words.size(); i++) index[words[i]] = i;
 
-    unordered_map<string, int> mp;
-    for(int i=0; i<arr.size(); i++)
-    {
-        mp[arr[i]] = i;
-    }
-
-    if(mp.find("") != mp.end())
-    {
-        int idx = mp[""];
-        for(int i=0; i<arr.size(); i++)
-        {
-            if(i != idx && Is_Palindrome(arr[i]) == true)
-            {
-                output.push_back({i, idx});
-                output.push_back({idx, i});
+    vector<vector<int>> ans;
+    for (int i = 0; i < (int)words.size(); i++) {
+        string& w = words[i];
+        int len = w.size();
+        for (int cut = 0; cut <= len; cut++) {       // w = prefix (w[0 .. cut - 1]) + suffix (w[cut .. len - 1])
+            if (Is_Palindrome(w, 0, cut)) {          // prefix is a palindrome: reverse(suffix) + w is a palindrome
+                string rev = w.substr(cut);
+                reverse(rev.begin(), rev.end());
+                auto it = index.find(rev);
+                if (it != index.end() && it->second != i) ans.push_back({it->second, i});
+            }
+            if (cut < len && Is_Palindrome(w, cut, len)) {   // suffix is a palindrome: w + reverse(prefix) is a palindrome (cut < len avoids a double count)
+                string rev = w.substr(0, cut);
+                reverse(rev.begin(), rev.end());
+                auto it = index.find(rev);
+                if (it != index.end() && it->second != i) ans.push_back({i, it->second});
             }
         }
     }
-
-    for(int i=0; i<arr.size(); i++)
-    {
-        string rev_str = arr[i];
-        reverse(rev_str.begin(), rev_str.end());
-        if(mp.find(rev_str) != mp.end())
-        {
-            int idx = mp[rev_str];
-            if(idx != i)
-            {
-                output.push_back({i, idx});
-            }
-        }
-    }
-
-    for(int i=0; i<arr.size(); i++)
-    {
-        string str = arr[i];
-        for(int j=1; j<str.size(); j++)
-        {
-            string left_str = str.substr(0, j);
-            string right_str = str.substr(j);
-            if(Is_Palindrome(left_str) == true)
-            {
-                string rev_right_str = right_str;
-                reverse(rev_right_str.begin(), rev_right_str.end());
-                if(mp.find(rev_right_str) != mp.end())
-                {
-                    int idx = mp[rev_right_str];
-                    output.push_back({idx, i});
-                }
-            }
-            if(Is_Palindrome(right_str) == true)
-            {
-                string rev_left_str = left_str;
-                reverse(rev_left_str.begin(), rev_left_str.end());
-                if(mp.find(rev_left_str) != mp.end())
-                {
-                    int idx = mp[rev_left_str];
-                    output.push_back({i, idx});
-                }
-            }
-        }
-    }
-
-    return output;
+    return ans;
 }
 
-/// Count number of distinct subsequence
+/// Longest Duplicate Substring
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-int distinctSubsequences(string str)
-{
-    int n = str.size();
-    unordered_map<char,int> mp;
-    int dp[n + 1];
-    dp[0] = 1;
-    for(int i=1; i<=n; i++)
-    {
-        if(mp.find(str[i - 1]) == mp.end())
-        {
-            dp[i] = dp[i - 1] * 2;
+/// Time Complexity - O(n^2)
+/// Space Complexity - O(n^2)
+string longestDupSubstring_2D(string s) {
+    int n = s.size(), bestLen = 0, bestEnd = 0;
+    vector<vector<int>> dp(n + 1, vector<int>(n + 1, 0));    // dp[i][j] = longest common suffix of s[0 .. i - 1] and s[0 .. j - 1]
+    for (int i = 1; i <= n; i++) {
+        for (int j = i + 1; j <= n; j++) {                   // j > i, so the two substrings end at different places
+            if (s[i - 1] == s[j - 1]) {
+                dp[i][j] = dp[i - 1][j - 1] + 1;
+                if (dp[i][j] > bestLen) { bestLen = dp[i][j]; bestEnd = j; }   // the substring ends at position j
+            }
         }
-        else
-        {
+    }
+    return s.substr(bestEnd - bestLen, bestLen);
+}
+
+/// Time Complexity - O(n^2)
+/// Space Complexity - O(n)
+string longestDupSubstring_PrevCurr(string s) {
+    int n = s.size(), bestLen = 0, bestEnd = 0;
+    vector<int> prev(n + 1, 0);                      // row i - 1
+    for (int i = 1; i <= n; i++) {
+        vector<int> curr(n + 1, 0);                  // row i (all zeros to start)
+        for (int j = i + 1; j <= n; j++) {
+            if (s[i - 1] == s[j - 1]) {
+                curr[j] = prev[j - 1] + 1;           // dp[i][j] = dp[i - 1][j - 1] + 1
+                if (curr[j] > bestLen) { bestLen = curr[j]; bestEnd = j; }
+            }                                        // no match: curr[j] stays 0
+        }
+        prev = curr;                                 // row i becomes the previous row for row i + 1
+    }
+    return s.substr(bestEnd - bestLen, bestLen);
+}
+
+string longestDupSubstring_1D(string s) {
+    int n = s.size(), bestLen = 0, bestEnd = 0;
+    vector<int> dp(n + 1, 0);
+    for (int i = 1; i <= n; i++) {
+        for (int j = n; j > i; j--) {                // right to left, so dp[j - 1] is still the old row
+            if (s[i - 1] == s[j - 1]) {
+                dp[j] = dp[j - 1] + 1;
+                if (dp[j] > bestLen) { bestLen = dp[j]; bestEnd = j; }
+            } else {
+                dp[j] = 0;                           // must reset, the old value is still here
+            }
+        }
+    }
+    return s.substr(bestEnd - bestLen, bestLen);
+}
+
+/// Count Number Of Distinct Subsequences
+
+/// Time Complexity - O(n)
+/// Space Complexity - O(n)
+int distinctSubsequences(string str) {
+    const int MOD = 1000000007;
+    int n = str.size();
+    unordered_map<char, int> mp;
+    vector<int> dp(n + 1, 0);
+    dp[0] = 1;
+    for (int i = 1; i <= n; i++) {
+        dp[i] = (2LL * dp[i - 1]) % MOD;
+        if (mp.find(str[i - 1]) != mp.end()) {
             int j = mp[str[i - 1]];
-            dp[i] = (dp[i - 1] * 2) - dp[j - 1];
+            dp[i] = (dp[i] - dp[j - 1] + MOD) % MOD;
         }
         mp[str[i - 1]] = i;
     }
     return dp[n];
 }
 
-/// Count number of distinct substrings
+/// Count Number Of Distinct Substrings
 
-/// Space Complexity - O(n^2) 
 /// Time Complexity - O(n^2)
-class TrieNode
-{
-    public:
-    TrieNode** child;
+/// Space Complexity - O(n^2)
+class TrieNode {
+public:
+    TrieNode* child[26];
+    bool isTerminal;
 
-    TrieNode()
-    {
-        child = new TrieNode*[26];
-        for (int i=0; i<26; i++)
-        {
+    TrieNode() {
+        isTerminal = false;
+        for (int i = 0; i < 26; i++) {
             child[i] = NULL;
+        }
+    }
+
+    ~TrieNode() {
+        for (int i = 0; i < 26; i++) {
+            delete child[i];
         }
     }
 };
 
-int countDistinctSubstring(string str)
-{
+int countDistinctSubstring(string str) {
     TrieNode* mainroot = new TrieNode();
     int n = str.size();
     int count = 0;
-    for(int i=0; i<n; i++)
-    {
+    for (int i = 0; i < n; i++) {
         TrieNode* root = mainroot;
-        for(int j=i; j<n; j++)
-        {
-            if(root->child[str[j] - 97] == NULL)
-            {
+        for (int j = i; j < n; j++) {
+            if (root->child[str[j] - 97] == NULL) {
                 count++;
                 root->child[str[j] - 97] = new TrieNode();
             }
             root = root->child[str[j] - 97];
         }
     }
+    delete mainroot;
     return count + 1;
 }
 
-/// Count special palindromes in a String
+/// Count Special Palindromes In A String
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-long long CountSpecialPalindrome(string str)
-{
+/// Space Complexity - O(n)
+long long CountSpecialPalindrome(string str) {
     long long result = 0;
     vector<long long> sameChar(str.size(), 0);
 
     int i = 0;
-    while(i < str.size())
-    {
+    while (i < str.size()) {
         long long sameCharCount = 1;
         int j = i + 1;
-        while(str[i] == str[j] && j < str.size())
-        {
-            sameCharCount++,
+        while (j < str.size() && str[i] == str[j]) {
+            sameCharCount++;
             j++;
         }
         result += (sameCharCount * (sameCharCount + 1) / 2);
@@ -2215,15 +1770,12 @@ long long CountSpecialPalindrome(string str)
         i = j;
     }
 
-    for(int i=1; i<str.size(); i++)
-    {
-        if(str[i] == str[i - 1])
-        {
+    for (int i = 1; i < str.size(); i++) {
+        if (str[i] == str[i - 1]) {
             sameChar[i] = sameChar[i - 1];
         }
 
-        if(i > 0 && i < (str.size() - 1) && (str[i - 1] == str[i + 1] && str[i] != str[i - 1]))
-        {
+        if (i > 0 && i < (str.size() - 1) && (str[i - 1] == str[i + 1] && str[i] != str[i - 1])) {
             result += min(sameChar[i - 1], sameChar[i + 1]);
         }
     }
@@ -2231,106 +1783,92 @@ long long CountSpecialPalindrome(string str)
     return result - str.size();
 }
 
-/// Minimum Number of Moves to Make Palindrome
+/// Minimum Number Of Moves To Make Palindrome
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n^2)
-int minMovesToMakePalindrome(string str)
-{
-    int L = 0;
-    int R = str.size() - 1;
-    int count = 0;
+/// Space Complexity - O(n) for the working copy
+int minMovesToMakePalindrome(string s) {
+    int moves = 0;
+    int left = 0, right = s.size() - 1;
 
-    while(L < R)
-    {
-        int si = L;
-        int ei = R;
-
-        while(str[si] != str[ei])
-        {
-            ei--;
-        }
-        if(si == ei)
-        {
-            swap(str[ei], str[ei + 1]);
-            count++;
+    while (left < right) {
+        if (s[left] == s[right]) {
+            left++;
+            right--;
             continue;
         }
-        else
-        {
-            while(ei < R)
-            {
-                swap(str[ei], str[ei + 1]);
-                ei++;
-                count++;
-            }
+
+        int k = right;
+        while (k > left && s[k] != s[left]) {
+            k--;
         }
-        L++;
-        R--;
+
+        if (k == left) {
+            // No match found -- nudge this character one step right and retry
+            swap(s[left], s[left + 1]);
+            moves++;
+        } else {
+            // Bring s[k] to position 'right' via adjacent swaps
+            moves += (right - k);
+            for (int i = k; i < right; i++) {
+                swap(s[i], s[i+1]);
+            }
+            left++;
+            right--;
+        }
     }
-    return count;
+
+    return moves;
 }
 
-/// Match specific pattern
+/// Match Specific Pattern
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n * maxLen)
-string Encode_The_String(string str)
-{
+/// Time Complexity - O(n * L) where n = words, L = word length
+/// Space Complexity - O(L)
+string Encode_The_String(const string& str) {
     unordered_map<char, int> mp;
     string res = "";
     int n = str.size();
     int j = 1;
-    for(int i=0; i<n; i++)
-    {
-        if(mp.find(str[i]) == mp.end())
-        {
+    for (int i = 0; i < n; i++) {
+        if (mp.find(str[i]) == mp.end()) {
             mp[str[i]] = j;
             j++;
         }
-        res = res + to_string(mp[str[i]]);
+        res = res + to_string(mp[str[i]]) + ",";
     }
     return res;
 }
 
-vector<string> findMatchedWords(vector<string> dict, string patt)
-{
+vector<string> findMatchedWords(const vector<string>& dict, const string& patt) {
     vector<string> output;
     string hash = Encode_The_String(patt);
-    for(int i=0; i<dict.size(); i++)
-    {
-        if(dict[i].size() == patt.size() && Encode_The_String(dict[i]) == hash)
-        {
+    for (int i = 0; i < dict.size(); i++) {
+        if (dict[i].size() == patt.size() && Encode_The_String(dict[i]) == hash) {
             output.push_back(dict[i]);
         }
     }
     return output;
 }
 
-/// Maximum Product of Word Lengths
+/// Maximum Product Of Word Lengths
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n^2)
-int maxProduct(vector<string>& words)
-{
+/// Time Complexity - O(L + n^2) where L = total characters of all words
+/// Space Complexity - O(n)
+int maxProduct(vector<string>& words) {
     int n = words.size();
     vector<int> arr(n, 0);
-	int ans = 0;
+    int ans = 0;
 
-	for(int i=0; i<n; i++)
-    {
-		for(int j=0; j<words[i].size(); j++)
-        {
-			arr[i] |= (1<<(words[i][j] - 'a'));
-		}
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < words[i].size(); j++) {
+            arr[i] |= (1<<(words[i][j] - 'a'));
+        }
     }
 
-    for(int i=0; i<n; i++)
-    {
-        for(int j=i+1; j<n; j++)
-        {
-            if((arr[i] & arr[j]) == 0)
-            {
+    for (int i = 0; i < n; i++) {
+        for (int j = i+1; j < n; j++) {
+            if ((arr[i] & arr[j]) == 0) {
                 int num1 =  words[i].size();
                 int num2 =  words[j].size();
                 ans = max(ans, num1 * num2);
@@ -2340,45 +1878,51 @@ int maxProduct(vector<string>& words)
     return ans;
 }
 
-/// Additive sequence
+/// Additive Sequence
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n^3)
-bool Find_Sum(string A, string B, string C, bool found)
-{
-    if(C.size() == 0 && found == true)
-    {
-        return true;
+/// Space Complexity - O(n)
+string addStrings(const string& a, const string& b) {
+    string res = "";
+    int i = a.size() - 1;
+    int j = b.size() - 1;
+    int carry = 0;
+    while (i >= 0 || j >= 0 || carry > 0) {
+        int sum = carry;
+        if (i >= 0) sum += a[i--] - '0';
+        if (j >= 0) sum += b[j--] - '0';
+        res += char('0' + sum % 10);
+        carry = sum / 10;
     }
-    long long int num1 = stoll(A, nullptr, 10);
-    long long int num2 = stoll(B, nullptr, 10);
-    string temp = to_string(num1 + num2);
-    int n = temp.size();
-    if(n <= C.size() && (C.substr(0, n) == temp))
-    {
-        return Find_Sum(B, temp, C.substr(n), true);
-    }
-    else
-    {
-        return false;
-    }
+    reverse(res.begin(), res.end());
+    return res;
 }
 
-bool isAdditiveSequence(string str)
-{
+bool isAdditiveSequence(string str) {
     int n = str.size();
-    if(n < 3)
-    {
-        return false;
-    }
-    for(int i=1; i<(n-1); i++)
-    {
-        string A = str.substr(0, i);
-        for(int j=i+1; j<n; j++)
-        {
-            string B = str.substr(i, j - i);
-            if(Find_Sum(A, B, str.substr(j), false) == true)
-            {
+    for (int i = 1; i <= n / 2; i++) {
+        if (str[0] == '0' && i > 1) {
+            break;
+        }
+        for (int j = 1; max(i, j) <= n - i - j; j++) {
+            if (str[i] == '0' && j > 1) {
+                continue;
+            }
+            string a = str.substr(0, i);
+            string b = str.substr(i, j);
+            int pos = i + j;
+            bool ok = true;
+            while (pos < n) {
+                string c = addStrings(a, b);
+                if (str.compare(pos, c.size(), c) != 0) {
+                    ok = false;
+                    break;
+                }
+                pos += c.size();
+                a = b;
+                b = c;
+            }
+            if (ok && pos == n) {
                 return true;
             }
         }
@@ -2386,123 +1930,106 @@ bool isAdditiveSequence(string str)
     return false;
 }
 
-/// Short Encoding of Words
+/// Short Encoding Of Words
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
+/// Time Complexity - O(L) where L = total characters of all words
+/// Space Complexity - O(L)
 int ans = 0;
-void insertInTrie(TrieNode* root, string& word)
-{
+void insertInTrie(TrieNode* root, string& word) {
     TrieNode* crawler = root;
-    for(int i=word.size()-1; i>= 0; i--)
-    {
+    for (int i = word.size()-1; i >= 0; i--) {
         int idx = word[i] - 'a';
-        if(crawler->child[idx] == NULL)
-        {
+        if (crawler->child[idx] == NULL) {
             crawler->child[idx] = new TrieNode();
         }
         crawler = crawler->child[idx];
     }
 }
 
-void SearchEncodedString(TrieNode* root, int depth)
-{
+void SearchEncodedString(TrieNode* root, int depth) {
     bool isLeaf = true;
-    for(int i=0; i<26; i++)
-    {
-        if(root->child[i] != NULL)
-        {
+    for (int i = 0; i < 26; i++) {
+        if (root->child[i] != NULL) {
             isLeaf = false;
             SearchEncodedString(root->child[i], depth + 1);
         }
     }
-        
-    if(isLeaf == true)
-    {
+
+    if (isLeaf == true) {
         ans += depth + 1;
     }
 }
 
-int minimumLengthEncoding(vector<string>& words) 
-{
+int minimumLengthEncoding(vector<string>& words) {
+    ans = 0;
+
     // create root
-    trieNode* root = new trieNode();
+    TrieNode* root = new TrieNode();
 
     // insert all words of array in reverse fashion
-    for(string& word : words)
-    {
+    for (string& word : words) {
         insertInTrie(root, word);
     }
 
     // dfs call and consider deapth of only lead
     SearchEncodedString(root, 0);
 
+    delete root;
     return ans;
 }
 
-/// Concatenated Words 
+/// Concatenated Words
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n * n * 2^maxLen)
-bool Find_Concatenated_Word(unordered_set<string>& dict, string str)
-{
-    if(str.size() == 0)
-    {
-        return true;
-    }
+/// Time Complexity - O(W * L^3) where W = words, L = max word length
+/// Space Complexity - O(W * L)
+bool Find_Concatenated_Word(unordered_set<string>& dict, const string& str) {
     int n = str.size();
-    for(int i=0; i<n; i++)
-    {
-        if(dict.find(str.substr(0, i + 1)) != dict.end())
-        {
-            if(Find_Concatenated_Word(dict, str.substr(i + 1)) == true)
-            {
-                return true;
+    if (n == 0) {
+        return false;
+    }
+    vector<bool> dp(n + 1, false);   // dp[i] = prefix of length i can be split into dictionary words
+    dp[0] = true;
+    for (int i = 1; i <= n; i++) {
+        for (int j = 0; j < i; j++) {
+            if (dp[j] && dict.find(str.substr(j, i - j)) != dict.end()) {
+                dp[i] = true;
+                break;
             }
         }
     }
-    return false;
+    return dp[n];
 }
 
-vector<string> findAllConcatenatedWordsInADict(vector<string>& arr)
-{
+vector<string> findAllConcatenatedWordsInADict(vector<string>& arr) {
     unordered_set<string> dict;
-	for(int i=0; i<arr.size(); i++)
-	{
-		dict.insert(arr[i]);
-	}
+    for (int i = 0; i < arr.size(); i++) {
+        dict.insert(arr[i]);
+    }
     vector<string> res;
-    for(int i=0; i<arr.size(); i++)
-    {
+    for (int i = 0; i < arr.size(); i++) {
         dict.erase(arr[i]);
-        if(Find_Concatenated_Word(dict, arr[i]) == true)
-        {
+        if (Find_Concatenated_Word(dict, arr[i]) == true) {
             res.push_back(arr[i]);
         }
         dict.insert(arr[i]);
     }
-	return res;
+    return res;
 }
 
-/// Length of the Longest Valid Substring
+/// Length Of The Longest Valid Substring
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n^2)
-int longestValidSubstring(string word, vector<string>& forbidden)
-{
+/// Time Complexity - O(n * L^2) where L = 10 (max forbidden length)
+/// Space Complexity - O(F * L) where F = forbidden words
+int longestValidSubstring(string word, vector<string>& forbidden) {
     unordered_set<string> st(forbidden.begin(), forbidden.end());
 
     int len = 0;
     int si = 0;
-    int ei = 0;
-    
-    for(int ei=0; ei<word.size(); ei++)
-    {
-        for(int i=ei; i>=si & i>ei-10; i--)
-        {
+
+    for (int ei = 0; ei < word.size(); ei++) {
+        for (int i = ei; i >= si && i > ei - 10; i--) {
             string temp = word.substr(i, ei - i + 1);
-            if(st.find(temp) != st.end())
-            {
+            if (st.find(temp) != st.end()) {
                 si = i + 1;
                 break;
             }
@@ -2512,38 +2039,30 @@ int longestValidSubstring(string word, vector<string>& forbidden)
     return len;
 }
 
-/// Move Pieces to Obtain a String
+/// Move Pieces To Obtain A String
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
-bool canChange(string start, string target)
-{
+/// Space Complexity - O(1)
+bool canChange(string start, string target) {
     int indexS = 0;
     int indexT = 0;
-    while(indexS < start.size() || indexT < target.size())
-    {
-        while(indexS < start.size() && start[indexS] == '_')
-        {
+    while (indexS < start.size() || indexT < target.size()) {
+        while (indexS < start.size() && start[indexS] == '_') {
             indexS++;
         }
-        while(indexT < target.size() && target[indexT] == '_')
-        {
+        while (indexT < target.size() && target[indexT] == '_') {
             indexT++;
         }
-        if(indexS == start.size() && indexT == target.size())
-        {
+        if (indexS == start.size() && indexT == target.size()) {
             return true;
         }
-        if(start[indexS] != target[indexT])
-        {
+        if (start[indexS] != target[indexT]) {
             return false;
         }
-        if(target[indexT] == 'L' && indexS < indexT)
-        {
+        if (target[indexT] == 'L' && indexS < indexT) {
             return false;
         }
-        if(target[indexT] == 'R' && indexS > indexT)
-        {
+        if (target[indexT] == 'R' && indexS > indexT) {
             return false;
         }
         indexS++;
@@ -2552,36 +2071,27 @@ bool canChange(string start, string target)
     return true;
 }
 
+/// Largest Number In K Swaps
 
-/// Largest number in K swaps
-
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n^k)
-void findMaximumNum_Helper(string& str, int n, int k, int i, string& ans)
-{
-    if(k == 0 || i == n)
-    {
+/// Space Complexity - O(n) recursion stack
+void findMaximumNum_Helper(string& str, int n, int k, int i, string& ans) {
+    if (k == 0 || i == n) {
         return;
     }
     char maxch = str[i];
-    for(int j=i+1; j<n; j++)
-    {
-        if(str[j] > maxch)
-        {
+    for (int j = i+1; j < n; j++) {
+        if (str[j] > maxch) {
             maxch = str[j];
         }
     }
-    if(maxch != str[i])
-    {
+    if (maxch != str[i]) {
         k--;
     }
-    for(int j=n-1; j>=i; j--)
-    {
-        if(str[j] == maxch)
-        {
+    for (int j = n-1; j >= i; j--) {
+        if (str[j] == maxch) {
             swap(str[i], str[j]);
-            if(str > ans)
-            {
+            if (str > ans) {
                 ans = str;
             }
             findMaximumNum_Helper(str, n, k, i + 1, ans);
@@ -2590,26 +2100,21 @@ void findMaximumNum_Helper(string& str, int n, int k, int i, string& ans)
     }
 }
 
-/// Maximize the Confusion of an Exam
+/// Maximize The Confusion Of An Exam
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
-int maxConsecutiveAnswers(string str, int k)
-{
+/// Space Complexity - O(1)
+int maxConsecutiveAnswers(string str, int k) {
     int max_res = 0;
     int count = 0;
     int si = 0;
     int n = str.size();
-    for(int ei=0; ei<n; ei++)
-    {
-        if(str[ei] == 'F')
-        {
+    for (int ei = 0; ei < n; ei++) {
+        if (str[ei] == 'F') {
             count++;
         }
-        while(count > k)
-        {
-            if(str[si] == 'F')
-            {
+        while (count > k) {
+            if (str[si] == 'F') {
                 count--;
             }
             si++;
@@ -2620,16 +2125,12 @@ int maxConsecutiveAnswers(string str, int k)
     si = 0;
     count = 0;
 
-    for(int ei=0; ei<n; ei++)
-    {
-        if(str[ei] == 'T')
-        {
+    for (int ei = 0; ei < n; ei++) {
+        if (str[ei] == 'T') {
             count++;
         }
-        while(count > k)
-        {
-            if(str[si] == 'T')
-            {
+        while (count > k) {
+            if (str[si] == 'T') {
                 count--;
             }
             si++;
@@ -2639,113 +2140,69 @@ int maxConsecutiveAnswers(string str, int k)
     return max_res;
 }
 
-/// Maximize Number of Subsequences in a String
+/// Maximize Number Of Subsequences In A String
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-long long maximumSubsequenceCount(string text, string pat)
-{
-    string temp1 = pat[0] + text;
-    string temp2 = text + pat[1];
-    long long count = 0;
-    long long ans1 = 0;
+/// Space Complexity - O(n)
+long long maximumSubsequenceCount(const string& text, const string& pat) {
+    int n = text.size();
+    long long cnt0 = 0;
+    long long cnt1 = 0;
+    long long base = 0;
 
-    for(int i=0; i<temp1.size(); i++)
-    {
-        if(temp1[i] == pat[0])
-        {
-            count++;
+    for (int i = 0; i < n; i++) {
+        if (text[i] == pat[1]) {
+            base += cnt0; // must come BEFORE cnt0++ for the pat[0] == pat[1] case
+            cnt1++;
         }
-        else if(temp1[i] == pat[1])
-        {
-            ans1 += count;
+        if (text[i] == pat[0]) {
+            cnt0++;
         }
-    }
-    if(pat[0] == pat[1])
-    {
-        ans1 += (count * (count - 1)) / 2;
     }
 
-    count = 0;
-    long long ans2 = 0;
-    for(int i=temp2.size()-1; i>=0; i--)
-    {
-        if(temp2[i] == pat[1])
-        {
-            count++;
-        }
-        else if(temp2[i] == pat[0])
-        {
-            ans2 += count;
-        }
-    }
-    if(pat[0] == pat[1])
-    {
-        ans2 += (count * (count - 1)) / 2;
-    }
-    return max(ans1, ans2);
+    return base + max(cnt0, cnt1);
 }
 
-/// Take K characters From Each Character Present in String
+/// Take K Characters From Each Character Present In String
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
-int takeCharacters(string str, int k) 
-{
-    int countA = 0; 
-    int countB = 0; 
-    int countC = 0; 
-    for(int i=0; i<str.size(); i++)
-    {
-        if(str[i] == 'a')
-        {
+/// Space Complexity - O(1)
+int takeCharacters(string str, int k) {
+    int countA = 0;
+    int countB = 0;
+    int countC = 0;
+    for (int i = 0; i < str.size(); i++) {
+        if (str[i] == 'a') {
             countA++;
-        } 
-        else if(str[i] == 'b') 
-        {
+        } else if (str[i] == 'b') {
             countB++;
-        } 
-        else 
-        {
+        } else {
             countC++;
         }
     }
 
-    if(countA < k || countB < k || countC < k)
-    {
+    if (countA < k || countB < k || countC < k) {
         return -1;
     }
-    
+
     int ei = 0;
     int si = 0;
     int notDeletedWindowSize = 0;
-    while(ei < str.size())
-    {
-        if(str[ei] == 'a')
-        {
+    while (ei < str.size()) {
+        if (str[ei] == 'a') {
             countA--;
-        } 
-        else if(str[ei] == 'b') 
-        {
+        } else if (str[ei] == 'b') {
             countB--;
-        } 
-        else 
-        {
+        } else {
             countC--;
         }
 
-        while(si <= ei && (countA < k || countB < k || countC < k)) 
-        {
-            if(str[si] == 'a')
-            {
+        while (si <= ei && (countA < k || countB < k || countC < k)) {
+            if (str[si] == 'a') {
                 countA++;
-            } 
-            else if(str[si] == 'b') 
-            {
+            } else if (str[si] == 'b') {
                 countB++;
-            } 
-            else 
-            {
+            } else {
                 countC++;
             }
             si++;
@@ -2753,30 +2210,27 @@ int takeCharacters(string str, int k)
         notDeletedWindowSize = max(notDeletedWindowSize, ei - si + 1);
         ei++;
     }
-    return str.size() - notDeletedWindowSize; 
+    return str.size() - notDeletedWindowSize;
 }
 
-/// Can Make Palindrome from Substring
+/// Can Make Palindrome From Substring
 
-/// Space Complexity - O(n * 26) 
-/// Time Complexity - O(n * 26 + queries.length * 26) 
-vector<bool> canMakePaliQueries(string s, vector<vector<int>>& queries) 
-{
+/// Time Complexity - O(26 * (n + q))
+/// Space Complexity - O(26 * n)
+vector<bool> canMakePaliQueries(string s, vector<vector<int>>& queries) {
     int n = s.size();
 
     // prefix[i][j] = count of char ('a' + j) in s[0..i-1]
     vector<vector<int>> prefix(n + 1, vector<int>(26, 0));
 
-    for (int i = 0; i < n; i++) 
-    {
+    for (int i = 0; i < n; i++) {
         prefix[i + 1] = prefix[i];          // copy previous counts
         prefix[i + 1][s[i] - 'a']++;         // increment current char
     }
 
     vector<bool> result;
 
-    for (auto &q : queries) 
-    {
+    for (auto &q : queries) {
         int left = q[0];
         int right = q[1];
         int k = q[2];
@@ -2784,8 +2238,7 @@ vector<bool> canMakePaliQueries(string s, vector<vector<int>>& queries)
         int oddCount = 0;
 
         // Count characters with odd frequency in range [left, right]
-        for (int j = 0; j < 26; j++) 
-        {
+        for (int j = 0; j < 26; j++) {
             int cnt = prefix[right + 1][j] - prefix[left][j];
             if (cnt % 2 != 0) oddCount++;
         }
@@ -2797,67 +2250,54 @@ vector<bool> canMakePaliQueries(string s, vector<vector<int>>& queries)
     return result;
 }
 
-/// Number of subsequence of type a^i b^j c^k
+/// Number Of Subsequences Of Type a^i b^j c^k
 
-/// Space Complexity - O(1) 
 /// Time Complexity - O(n)
-int fun(string str)
-{
+/// Space Complexity - O(1)
+int fun(string str) {
+    const int MOD = 1000000007;
     int enda = 0;
     int endb = 0;
     int endc = 0;
     int n = str.size();
-    for(int i=0; i<n; i++)
-    {
-        if(str[i] == 'a')
-        {
-            enda = (2 * enda) + 1;
-        }
-        else if(str[i] == 'b')
-        {
-            endb = (2 * endb) + enda;
-        }
-        else if(str[i] == 'c')
-        {
-            endc = (2 * endc) + endb;
+    for (int i = 0; i < n; i++) {
+        if (str[i] == 'a') {
+            enda = (2LL * enda + 1) % MOD;
+        } else if (str[i] == 'b') {
+            endb = (2LL * endb + enda) % MOD;
+        } else if (str[i] == 'c') {
+            endc = (2LL * endc + endb) % MOD;
         }
     }
     return endc;
 }
 
-/// Find The Rank Of The Word among all its permutations
+/// Find The Rank Of The Word Among All Its Permutations
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-int Find_Factorial(int n)
-{
-    if(n == 1 || n == 0)
-    {
+/// Time Complexity - O(n^2)
+/// Space Complexity - O(n)
+long long Find_Factorial(int n) {
+    if (n == 1 || n == 0) {
         return 1;
     }
     return n * Find_Factorial(n - 1);
 }
 
-int Get_Small_Characters(string& str, int i)
-{
+int Get_Small_Characters(string& str, int i) {
     int count = 0;
-    for(int j=i+1; j<str.size(); j++)
-    {
-        if(str[i] > str[j])
-        {
+    for (int j = i+1; j < str.size(); j++) {
+        if (str[i] > str[j]) {
             count++;
         }
     }
     return count;
 }
 
-int findRank(string str)
-{
-    int ans = 1;
+long long findRank(string str) {
+    long long ans = 1;
     int n = str.size();
-    int empty = Find_Factorial(n);
-    for(int i=0; i<n; i++)
-    {
+    long long empty = Find_Factorial(n);
+    for (int i = 0; i < n; i++) {
         long long count = Get_Small_Characters(str, i);
         empty = empty / (n - i);
         ans = ans + (empty * count);
@@ -2865,68 +2305,51 @@ int findRank(string str)
     return ans;
 }
 
-/// Number of Matching Subsequences
+/// Number Of Matching Subsequences
 
-/// Space Complexity - O(strLen) 
-/// Time Complexity - O(WordLen * WordLen * log(strLen))
-int numMatchingSubseq(string str, vector<string>& words)
-{
+/// Time Complexity - O(n + L * logn) where L = total characters of all words
+/// Space Complexity - O(n)
+int numMatchingSubseq(string str, vector<string>& words) {
     unordered_map<char, vector<int>> mp;
-    for(int i=0; i<str.size(); i++)
-    {
+    for (int i = 0; i < str.size(); i++) {
         mp[str[i]].push_back(i);
     }
 
     int ans = 0;
-    for(int i=0; i<words.size(); i++)
-    {
+    for (int i = 0; i < words.size(); i++) {
         bool flag = true;
         int idx = -1;
-        for(int j=0; j<words[i].size(); j++)
-        {
+        for (int j = 0; j < words[i].size(); j++) {
             auto it = upper_bound(mp[words[i][j]].begin(), mp[words[i][j]].end(), idx);
-            if(it == mp[words[i][j]].end())
-            {
+            if (it == mp[words[i][j]].end()) {
                 flag = false;
                 break;
-            }
-            else
-            {
+            } else {
                 idx = *it;
             }
         }
-        if(flag == true)
-        {
+        if (flag == true) {
             ans++;
         }
     }
     return ans;
 }
 
-
 /// Maximum Score From Removing Substrings
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int Get_Maximum_Score(char ch1, char ch2, string& temp, string& str, int cost)
-{
+/// Space Complexity - O(n)
+int Get_Maximum_Score(char ch1, char ch2, string& temp, string& str, int cost) {
     int ans = 0;
     int n = str.size();
-    for(int i=0; i<n; i++)
-    {
-        if(temp == "")
-        {
+    for (int i = 0; i < n; i++) {
+        if (temp == "") {
             temp.push_back(str[i]);
-        }
-        else
-        {
-            if(temp.back() == ch1 && str[i] == ch2)
-            {
+        } else {
+            if (temp.back() == ch1 && str[i] == ch2) {
                 ans += cost;
                 temp.pop_back();
-            }
-            else
-            {
+            } else {
                 temp.push_back(str[i]);
             }
         }
@@ -2934,95 +2357,67 @@ int Get_Maximum_Score(char ch1, char ch2, string& temp, string& str, int cost)
     return ans;
 }
 
-int maximumGain(string str, int x, int y)
-{
+int maximumGain(string str, int x, int y) {
     string temp1 = "";
     string temp2 = "";
     int res = 0;
-    if(x < y)
-    {
+    if (x < y) {
         res += Get_Maximum_Score('b', 'a', temp1, str, y);
         res += Get_Maximum_Score('a', 'b', temp2, temp1, x);
-    }
-    else
-    {
+    } else {
         res += Get_Maximum_Score('a', 'b', temp1, str, x);
         res += Get_Maximum_Score('b', 'a', temp2, temp1, y);
     }
     return res;
 }
 
-/// Minimum Deletions to Make String K-Special 
+/// Minimum Deletions To Make String K-Special
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n) 
-int minimumDeletions(string word, int k) 
-{
-    vector<int> freq(26, 0);
-    for (char c : word) 
-    {
-        freq[c - 'a']++;
+/// Time Complexity - O(n + 26^2)
+/// Space Complexity - O(26)
+int minimumDeletions(string word, int k) {
+    // Count frequencies of each character
+    unordered_map<char, int> countMap;
+    for (char c : word) {
+        countMap[c]++;
     }
 
-    vector<int> freqList;
-    for (int f : freq) 
-    {
-        if (f > 0) 
-        {
-            freqList.push_back(f);
-        }
+    // Extract just the frequencies
+    vector<int> freqs;
+    for (auto& pair : countMap) {
+        freqs.push_back(pair.second);
     }
 
-    sort(freqList.begin(), freqList.end());
+    int min_deletions = INT_MAX;
 
-    int size = freqList.size();
-    int minDeletions = INT_MAX;
+    // Assume 'x' is the minimum frequency in our final string
+    for (int x : freqs) {
+        int current_deletions = 0;
 
-    int totalSum = word.length();
-    int deletedLeftSum = 0;
-    int sumInWindow = 0;
-
-    int j = 0;
-
-    for (int i = 0; i < size; i++) 
-    {
-        int currentFreq = freqList[i];
-        int maxAllowedFreq = currentFreq + k;
-
-        // Expand window to the right
-        while (j < size && freqList[j] <= maxAllowedFreq) 
-        {
-            sumInWindow += freqList[j];
-            j++;
+        for (int y : freqs) {
+            if (y < x) {
+                // Delete entirely
+                current_deletions += y;
+            } else if (y > x + k) {
+                // Trim down to the maximum allowed (x + k)
+                current_deletions += y - (x + k);
+            }
         }
 
-        int countRight = size - j;
-        int sumRight = totalSum - sumInWindow;
-
-        int deletionsRight = sumRight - countRight * maxAllowedFreq;
-
-        int totalDeletions = deletedLeftSum + deletionsRight;
-        minDeletions = min(minDeletions, totalDeletions);
-
-        // Move left pointer
-        totalSum -= currentFreq;
-        deletedLeftSum += currentFreq;
-        sumInWindow -= currentFreq;
+        // Keep track of the lowest deletions needed
+        min_deletions = min(min_deletions, current_deletions);
     }
 
-    return minDeletions;
+    return min_deletions;
 }
 
+/// Find The K-th Character In String Game II
 
-/// Find the K-th Character in String Game II
-
-/// Space Complexity - O(logK) 
-/// Time Complexity - O(logK)   
-char kthCharacter(long long k, vector<int>& operations) 
-{
+/// Time Complexity - O(log^2 k)
+/// Space Complexity - O(logk) recursion stack
+char kthCharacter(long long k, vector<int>& operations) {
     // Base case
-    if (k == 1) 
-    {
+    if (k == 1) {
         return 'a';
     }
 
@@ -3031,12 +2426,10 @@ char kthCharacter(long long k, vector<int>& operations)
     long long newK = k;
 
     // Find which operation block contains k
-    for (int i = 0; i < operations.size(); i++) 
-    {
+    for (int i = 0; i < operations.size(); i++) {
         len *= 2;
 
-        if (len >= k) 
-        {
+        if (len >= k) {
             opType = operations[i];
             newK = k - len / 2;
             break;
@@ -3047,8 +2440,7 @@ char kthCharacter(long long k, vector<int>& operations)
     char res = kthCharacter(newK, operations);
 
     // Apply operation
-    if (opType == 0) 
-    {
+    if (opType == 0) {
         return res;
     }
 
@@ -3058,25 +2450,20 @@ char kthCharacter(long long k, vector<int>& operations)
 
 /// Find Longest Special Substring That Occurs Thrice
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-int maximumLength(string str)
-{
+/// Time Complexity - O(26 * n)
+/// Space Complexity - O(26 * n)
+int maximumLength(string str) {
     vector<vector<int>> matrix(26, vector<int>(str.size() + 1, 0));
- 
+
     char prev_char = str[0];
     int length = 0;
 
-    for(int i=0; i<str.size(); i++)
-    {
+    for (int i = 0; i < str.size(); i++) {
         char curr_char = str[i];
-        if(curr_char == prev_char)
-        {
+        if (curr_char == prev_char) {
             length += 1;
             matrix[curr_char - 'a'][length] += 1;
-        } 
-        else 
-        {
+        } else {
             length = 1;
             matrix[curr_char - 'a'][length] += 1;
             prev_char = curr_char;
@@ -3084,14 +2471,11 @@ int maximumLength(string str)
     }
 
     int result = 0;
-    for(int i=0; i<26; i++)
-    {
+    for (int i = 0; i < 26; i++) {
         int cumSum = 0;
-        for(int j=str.size(); j>=1; j--) 
-        {
+        for (int j = str.size(); j >= 1; j--) {
             cumSum += matrix[i][j];
-            if(cumSum >= 3)
-            {
+            if (cumSum >= 3) {
                 result = max(result, j);
                 break;
             }
@@ -3100,79 +2484,104 @@ int maximumLength(string str)
     return result;
 }
 
-/// Longest Palindromic Substring O(N) Manacher's Algorithm
+/// Word Break Problem
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-string LongestPalindromeSubString(string str)
-{
-    if(str.size() <= 1)
-    {
-        return str;
-    }
-
-    string text = "#";
-    for(int i=0; i<str.size(); i++)
-    {
-        text = text + str[i] + "#";
-    }
-    text = "@" + text + "&";
-
-    vector<int> LPS(0, text.size());
-
-    int center = 0;
-    int right = 0;
-
-    for(int i=1; i<text.size()-1; i++)
-    {
-        int mirror = center - (i - center);
-        if(i < right)
-        {
-            LPS[i] = min(LPS[mirror], right - i);
+/// Time Complexity - O(W * L + n * L) where W = words, L = longest word
+/// Space Complexity - O(W * L + n)
+void Insert_In_Trie(TrieNode* root, const string& word) {
+    TrieNode* curr = root;
+    for (char c : word) {
+        int ch = c - 'a';
+        if (curr->child[ch] == NULL) {
+            curr->child[ch] = new TrieNode();
         }
-        while(text[i - LPS[i] - 1] == text[i + LPS[i] + 1])
-        {
-            LPS[i]++;
-        }
-        if(i + LPS[i] > right)
-        {
-            center = i;
-            right = i + LPS[i];
-        }
+        curr = curr->child[ch];
     }
-    
-    int mx = 0;
-    int idx;
-    for(int i=1; i<text.size()-1; i++)
-    {
-        if(mx < LPS[i])
-        {
-            idx = i;
-            mx = LPS[i];
-        }
-    }
-
-    int Left = idx - mx;
-    int Right = idx + mx;
-    string temp = text.substr(Left, Right - Left + 1);
-
-    string res = "";
-    for(int i=0; i<temp.size(); i++)
-    {
-       if(temp[i] != '#')
-       {
-           res = res + temp[i];
-       }
-    }
-    return res;
+    curr->isTerminal = true;
 }
 
-/// Search Pattern (Rabin - Karp Algorithm)
+int wordBreak(string A, vector<string>& arr) {
+    TrieNode* root = new TrieNode();
+    for (int i = 0; i < arr.size(); i++) {
+        Insert_In_Trie(root, arr[i]);
+    }
 
-/// Space Complexity - O(n) 
+    int n = A.size();
+    vector<bool> dp(n + 1, false);   // dp[i] = prefix of length i can be segmented
+    dp[0] = true;
+    for (int i = 0; i < n; i++) {
+        if (!dp[i]) {
+            continue;
+        }
+        TrieNode* curr = root;
+        for (int j = i; j < n; j++) {
+            curr = curr->child[A[j] - 'a'];
+            if (curr == NULL) {
+                break;
+            }
+            if (curr->isTerminal) {
+                dp[j + 1] = true;
+            }
+        }
+    }
+    delete root;
+    return dp[n];
+}
+
+/// Longest Palindromic Substring (Manacher's Algorithm)
+
 /// Time Complexity - O(n)
-vector<int> Rabin_Karp_Algo(string pat, string txt)
-{
+/// Space Complexity - O(n)
+string longestPalindromeManacher(string s) {
+    if (s.empty()) return "";
+
+    string t = "#";
+    for (char c : s) {
+        t += c;
+        t += '#';
+    }
+
+    int n = t.size();
+    vector<int> P(n, 0);
+    int center = 0, right = 0;
+
+    for (int i = 0; i < n; i++) {
+        if (i < right) {
+            int mirror = center - (i - center);
+            P[i] = min(right - i, P[mirror]);
+        }
+
+        int a = i + (P[i] + 1);
+        int b = i - (P[i] + 1);
+        while (a < n && b >= 0 && t[a] == t[b]) {
+            P[i]++;
+            a++;
+            b--;
+        }
+
+        if (i + P[i] > right) {
+            center = i;
+            right = i + P[i];
+        }
+    }
+
+    int maxLen = 0, centerIndex = 0;
+    for (int i = 0; i < n; i++) {
+        if (P[i] > maxLen) {
+            maxLen = P[i];
+            centerIndex = i;
+        }
+    }
+
+    int start = (centerIndex - maxLen) / 2;
+    return s.substr(start, maxLen);
+}
+
+/// Search Pattern (Rabin-Karp Algorithm)
+
+/// Time Complexity - O(n + m) on average, O(n * m) in the worst case
+/// Space Complexity - O(1) excluding the output
+vector<int> Rabin_Karp_Algo(string pat, string txt) {
     vector<int> output;
     int pattern = 0;
     int text = 0;
@@ -3181,108 +2590,91 @@ vector<int> Rabin_Karp_Algo(string pat, string txt)
     int q = 101;
     int h = 1;
 
-    for(int i=1; i<pat.size(); i++)
-    {
+    for(int i=1; i<pat.size(); i++) {
         h = (h * d) % q;
     }
-    for(int i=0; i<pat.size(); i++)
-    {
+    for(int i=0; i<pat.size(); i++) {
         pattern = ((pattern * d) + pat[i]) % q;
         text = ((text * d) + txt[i]) % q;
     }
 
     int j = 0;
-    for(int i=pat.size(); i<txt.size(); i++)
-    {
-        if(pattern == text)
-        {
+    for(int i=pat.size(); i<txt.size(); i++) {
+        if(pattern == text) {
+
             bool flag = true;
-            for(int k=0; k<pat.size(); k++)
-            {
-                if(txt[i - pat.size() + k] != pat[k])
-                {
+
+            for(int k=0; k<pat.size(); k++) {
+                if(txt[i - pat.size() + k] != pat[k]) {
                     flag = false;
                     break;
                 }
             }
-            if(flag == true)
-            {
+            if(flag == true) {
                 output.push_back(i + 1);
             }
         }
         text = ((d * (text - (txt[j] * h))) + txt[i]) % q;
-        if(text < 0)
-        {
+        if(text < 0) {
             text = text + q;
         }
         j++;
     }
-    if(output.size() == 0)
-    {
+    
+    if(output.size() == 0) {
         output.push_back(-1);
     }
     return output;
 }
 
 /// Search Pattern (KMP Algorithm)
-/// Length Of Longest Proper Prefix == Length Of Longest Proper Suffix
+/// LPS = length of the longest proper prefix which is also a proper suffix
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-void Get_Prefix_And_Suffix(string str, vector<int>& LPS)
-{
+/// Time Complexity - O(n + m)
+/// Space Complexity - O(n + m)
+void Get_Prefix_And_Suffix(const string& str, vector<int>& LPS) {
     int len = 0;
     int i = 1;
-    while(i < str.size())
-    {
-        if(str[i] == str[len])
-        {
+    while (i < str.size()) {
+        if (str[i] == str[len]) {
             len++;
             LPS[i] = len;
             i++;
-        }
-        else if(len > 0)
-        {
+        } else if (len > 0) {
             len = LPS[len - 1];
-        }
-        else
-        {
+        } else {
             LPS[i] = 0;
             i++;
         }
     }
 }
 
-vector<int> KMP_Algorithm(string pat, string txt)
-{
+vector<int> KMP_Algorithm(const string& pat, const string& txt) {
     vector<int> output;
     string concat = pat + "#" + txt;
 
     vector<int> LPS(concat.size(), 0);
     Get_Prefix_And_Suffix(concat, LPS);
 
-    for(int i=1; i<concat.size(); i++)
-    {
-        if(LPS[i] ==  pat.size())
-        {
-            output.push_back(i + 1 - 2 *  pat.size());
+    for (int i = 1; i < concat.size(); i++) {
+        if (LPS[i] == pat.size()) {
+            output.push_back(i + 1 - 2 * pat.size());
         }
     }
     return output;
 }
 
-
 /// Shortest Palindrome
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-string shortestPalindrome(string s) 
-{
+/// Space Complexity - O(n)
+string shortestPalindrome(string s) {
     string rev = s;
     reverse(rev.begin(), rev.end());
 
     string temp = s + "#" + rev;
 
+    int n = temp.size();
     vector<int> LPS(n, 0);
     Get_Prefix_And_Suffix(temp, LPS);
 
@@ -3292,160 +2684,72 @@ string shortestPalindrome(string s)
     return add + s;
 }
 
-/// String Formation From Substring Repeating Again n Again
+/// String Formation From A Repeating Substring
 
-/// Space Complexity - O(n) 
 /// Time Complexity - O(n)
-int isRepeat(string str)
-{
+/// Space Complexity - O(n)
+int isRepeat(string str) {
     int n = str.size();
-    vector<int> LPS(n, 0);
-    Get_Prefix_And_Suffix(str, LPS);
-    if(LPS[n - 1] == 0)
-    {
+    if (n == 0) {
         return 0;
     }
-    if(n % (n - LPS[n - 1]) == 0)
-    {
+    vector<int> LPS(n, 0);
+    Get_Prefix_And_Suffix(str, LPS);
+    if (LPS[n - 1] == 0) {
+        return 0;
+    }
+    if (n % (n - LPS[n - 1]) == 0) {
         return 1;
     }
     return 0;
 }
 
 /// Search Pattern (Z Algorithm)
-/// ith idx store - length of longest substring which is also proper prefix
+/// Z[i] = length of the longest substring starting at i which is also a prefix
 
-/// Space Complexity - O(n) 
-/// Time Complexity - O(n)
-void buildZArray(const string& s, vector<int>& Z)
-{
+/// Time Complexity - O(n + m)
+/// Space Complexity - O(n + m)
+vector<int> computeZ(const string& s) {
     int n = s.size();
-    Z.assign(n, 0);
+    vector<int> Z(n, 0);
+    int L = 0, R = 0;   // [L, R) is the rightmost known "Z-box" -- a window
+    // already confirmed to match the prefix of s
 
-    int L = 0, R = 0;
-
-    for (int i = 1; i < n; i++)
-    {
-        if (i <= R)
-        {
-            Z[i] = min(R - i + 1, Z[i - L]);
+    for (int i = 1; i < n; i++) {
+        if (i < R) {
+            // We're inside a known Z-box -- borrow info from the mirrored position
+            int mirrorPos = i - L;
+            Z[i] = min(R - i, Z[mirrorPos]);
         }
 
-        while (i + Z[i] < n && s[Z[i]] == s[i + Z[i]])
-        {
+        // Try to extend further with direct comparison
+        while (i + Z[i] < n && s[Z[i]] == s[i + Z[i]]) {
             Z[i]++;
         }
 
-        if (i + Z[i] - 1 > R)
-        {
+        // If this extends past R, update our rightmost known Z-box
+        if (i + Z[i] > R) {
             L = i;
-            R = i + Z[i] - 1;
+            R = i + Z[i];
         }
     }
+
+    return Z;
 }
 
-vector<int> Z_Algorithm(const string& text, const string& pattern)
-{
+vector<int> Z_Algorithm(const string& text, const string& pattern) {
     vector<int> result;
 
     string combined = pattern + "$" + text;
     int patternLen = pattern.size();
 
-    vector<int> Z;
-    buildZArray(combined, Z);
+    vector<int> Z = computeZ(combined);
 
-    for (int i = 0; i < (int)Z.size(); i++)
-    {
-        if (Z[i] == patternLen)
-        {
+    for (int i = 0; i < (int)Z.size(); i++) {
+        if (Z[i] == patternLen) {
             result.push_back(i - patternLen - 1);
         }
     }
 
     return result;
-}
-
-/// Word Break Problem
-
-/// Space Complexity - O(n * m) 
-/// Time Complexity - O(n * m) 
-class TrieNode
-{
-    public:
-    TrieNode** child;
-    bool isTerminal;
-
-    TrieNode()
-    {
-        this->child = new TrieNode*[26];
-        for(int i=0; i<26; i++)
-        {
-            this->child[i] = NULL;
-        }
-        this->isTerminal = false;
-    }
-};
-
-void Insert_In_Trie(TrieNode* root, string temp)
-{
-    if(temp.size() == 0)
-    {
-        root->isTerminal = true;
-        return;
-    }
-    int ch = temp[0] - 'a';
-    if(root->child[ch] == NULL)
-    {
-        root->child[ch] = new TrieNode();
-    }
-    Insert_In_Trie(root->child[ch], temp.substr(1));
-}
-
-bool Search_In_Trie(TrieNode* root, string temp)
-{
-    if(temp.size() == 0)
-    {
-        if(root->isTerminal == true)
-        {
-            return true;
-        }
-        return false;
-    }
-    int ch = temp[0] - 'a';
-    if(root->child[ch] == NULL)
-    {
-        return false;
-    }
-    return Search_In_Trie(root->child[ch], temp.substr(1));
-}
-
-bool Get_Partition_String(TrieNode*& root, string A)
-{
-    if(A.size() == 0)
-    {
-        return true;
-    }
-    int n = A.size();
-    for(int i=0; i<n; i++)
-    {
-        if(Search_In_Trie(root, A.substr(0, i + 1)) == true)
-        {
-            if(Get_Partition_String(root, A.substr(i + 1)) == true)
-            {
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-int wordBreak(string A, vector<string>& arr)
-{
-    TrieNode* root = new TrieNode();
-    int n = arr.size();
-    for(int i=0; i<n; i++)
-    {
-        Insert_In_Trie(root, arr[i]);
-    }
-    return Get_Partition_String(root, A);
 }
